@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-F1atQXU0SZFrRtMx7XqSA7ynfZbLmrkMPEAdngjT8MU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7X9ToP5e2wZbv061MdcOZJw+N8pcPb0hygLZ5/nDl+U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -387,6 +387,8 @@
   .btn-plus { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--ligne); background: none; color: var(--creme); font-size: 16px; line-height: 1; cursor: pointer; }
   .btn-plus:hover { background: var(--panneau2); }
   .tag-prio { color: var(--rouge); font-size: 10.5px; margin-left: 6px; font-weight: 700; letter-spacing: .3px; }
+  .apercu-mail { color: #000; }
+  .apercu-mail a { color: #1a5fb4; }
   .menu-flottant { position: fixed; z-index: 70; background: var(--panneau); border: 1px solid var(--ligne); border-radius: 10px; padding: 8px; min-width: 240px; box-shadow: 0 18px 40px var(--ombre); }
   .menu-flottant button { display: flex; align-items: center; gap: 9px; width: 100%; background: none; border: 0; color: var(--creme); padding: 8px 10px; border-radius: 7px; font-size: 13.5px; text-align: left; }
   .menu-flottant button:hover { background: var(--panneau2); }
@@ -2025,7 +2027,7 @@ function fenetreMail(x, { rang, restePlaces, defaut, apres, premier }) {
   let type = defaut || 'relance', m = fabrique[type]();
   const champ = h('input', { class: 'champ', style: 'flex:1;min-width:0', value: m.a || '', placeholder: 'adresse@exemple.fr' });
   const objet = h('div', { style: 'font-size:13px;margin:10px 0 6px' });
-  const apercu = h('div', { style: 'max-height:52vh;overflow:auto;border:1px solid var(--ligne);border-radius:10px;background:#fff' });
+  const apercu = h('div', { class: 'apercu-mail', style: 'max-height:52vh;overflow:auto;border:1px solid var(--ligne);border-radius:10px;background:#fff;padding:12px 14px' });
   const etat = h('div', { class: 'doux', style: 'font-size:13px;min-height:18px;margin-top:8px' });
   const onglets = h('div', { class: 'segments', style: 'display:flex;gap:6px;flex-wrap:wrap' });
   const dessiner = () => {
@@ -2053,6 +2055,18 @@ function fenetreMail(x, { rang, restePlaces, defaut, apres, premier }) {
   const copierTexte = h('button', { class: 'btn-lien', style: 'font-size:12.5px', onclick: async () => {
     try { await navigator.clipboard.writeText(m.corps); etat.textContent = 'Texte copié ✓'; } catch (e) { etat.textContent = 'Copie impossible.'; }
   } }, 'copier le texte seul');
+  // Envoi de test vers sa propre adresse : gardée dans ce navigateur seulement (le dépôt de la console est public).
+  let adrTest = ''; try { adrTest = localStorage.getItem('console-adresse-test') || ''; } catch (e) {}
+  const champTest = h('input', { class: 'champ', style: 'flex:1;min-width:180px;padding:7px 10px;font-size:13px', value: adrTest, placeholder: 'ton adresse perso' });
+  const test = h('button', { class: 'btn-contour mini', onclick: async () => {
+    const t = champTest.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t)) { etat.textContent = 'Adresse de test invalide.'; return; }
+    try { localStorage.setItem('console-adresse-test', t); } catch (e) {}
+    test.disabled = true; etat.textContent = 'Envoi du test…';
+    try { await envoyerMailDirect({ ...m, a: t, objet: '[TEST] ' + m.objet }); etat.textContent = 'Test envoyé à ' + t + ' ✓ (l’étape de l’entreprise ne bouge pas)'; }
+    catch (e) { etat.textContent = String(e.message || e); }
+    test.disabled = false;
+  } }, 'M’envoyer un test');
   const voile = h('div', { class: 'voile', onclick: (e) => { if (e.target === voile) fermer(); } },
     h('div', { class: 'fenetre', style: 'max-width:760px' },
       h('div', { class: 'haut-fenetre' }, h('h1', { class: 'titre', style: 'margin:0;font-size:20px' }, 'Envoyer un mail · ', nomCourt(x.nom || '')), h('button', { class: 'btn-contour', onclick: () => fermer() }, 'Fermer')),
@@ -2060,12 +2074,51 @@ function fenetreMail(x, { rang, restePlaces, defaut, apres, premier }) {
       h('div', { style: 'display:flex;gap:8px;align-items:center;margin-top:12px' }, h('span', { class: 'doux', style: 'font-size:13px' }, 'À'), champ, h('button', { class: 'btn-contour mini', onclick: async () => { try { await navigator.clipboard.writeText(champ.value.trim()); etat.textContent = 'Adresse copiée ✓'; } catch (e) { etat.textContent = 'Copie impossible.'; } } }, 'Copier l’adresse')),
       objet, apercu,
       h('div', { style: 'display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap' }, envoyer, copier, copierTexte, h('span', { class: 'doux', style: 'font-size:12px' }, 'Part de contact@tikette.fr, les réponses arrivent dans cette boîte.')),
+      h('div', { style: 'display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--ligne);flex-wrap:wrap' },
+        h('span', { class: 'doux', style: 'font-size:12.5px' }, 'Tester d’abord sur'), champTest, test),
       etat));
   function echap(e) { if (e.key === 'Escape') fermer(); }
   function fermer() { voile.remove(); document.removeEventListener('keydown', echap); }
   document.addEventListener('keydown', echap);
   document.body.append(voile);
   dessiner();
+}
+// Ajouter une entreprise à la main (demande de Greg, 1er déc. 2026) : passe par console_prospects_importer.
+function fenetreAjoutEntreprise(tous, activites, re) {
+  const champ = (ph, extra = {}) => h('input', { class: 'champ', placeholder: ph, ...extra });
+  const nom = champ('Nom de l’entreprise *'), activite = champ('Activité (ex. Escape game)', { list: 'liste-activites' }),
+    commune = champ('Commune'), cp = champ('Code postal', { inputmode: 'numeric', maxlength: 5 }), email = champ('E-mail', { type: 'email' }),
+    tel = champ('Téléphone'), site = champ('Site (https://…)'), adresse = champ('Adresse');
+  const prio = h('input', { type: 'checkbox' });
+  const etat = h('div', { class: 'doux', style: 'font-size:13px;min-height:18px' });
+  const liste = h('datalist', { id: 'liste-activites' }, activites.map((a) => h('option', { value: a })));
+  const grille = (...enfants) => h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px' }, ...enfants);
+  const valider = h('button', { class: 'btn', onclick: async () => {
+    const n = nom.value.trim(), c = cp.value.trim(), e = email.value.trim().toLowerCase();
+    if (!n) { etat.textContent = 'Le nom est obligatoire.'; nom.focus(); return; }
+    if (c && !/^\d{5}$/.test(c)) { etat.textContent = 'Le code postal fait 5 chiffres.'; return; }
+    if (e && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e)) { etat.textContent = 'E-mail invalide.'; return; }
+    const dep = c ? (/^97/.test(c) ? c.slice(0, 3) : /^20/.test(c) ? (Number(c) < 20200 ? '2A' : '2B') : c.slice(0, 2)) : '';
+    const deja = tous.find((p) => p.nom.toLowerCase() === n.toLowerCase() && (p.commune || '').toLowerCase() === commune.value.trim().toLowerCase());
+    if (deja) { etat.textContent = 'Cette entreprise est déjà dans la liste.'; return; }
+    valider.disabled = true; etat.textContent = 'Ajout…';
+    try {
+      await rpc('console_prospects_importer', { p_lignes: [{ nom: n, activite: activite.value.trim(), commune: commune.value.trim(), code_postal: c, departement: dep,
+        email: e, telephone: tel.value.trim(), site: site.value.trim(), adresse: adresse.value.trim(), priorite: prio.checked }] });
+      prospectsCache = null; fermer(); re();
+    } catch (err) { etat.textContent = 'Ajout impossible : ' + (err.message || err); valider.disabled = false; }
+  } }, 'Ajouter');
+  const voile = h('div', { class: 'voile', onclick: (ev) => { if (ev.target === voile) fermer(); } },
+    h('div', { class: 'fenetre', style: 'max-width:640px;display:flex;flex-direction:column;gap:12px' },
+      h('div', { class: 'haut-fenetre' }, h('h1', { class: 'titre', style: 'margin:0;font-size:20px' }, 'Ajouter une entreprise'), h('button', { class: 'btn-contour', onclick: () => fermer() }, 'Fermer')),
+      nom, grille(activite, email), grille(tel, site), grille(adresse, commune, cp), liste,
+      h('label', { class: 'doux', style: 'font-size:13px;display:flex;gap:8px;align-items:center' }, prio, 'À contacter en priorité'),
+      h('div', { style: 'display:flex;gap:12px;align-items:center' }, valider, etat)));
+  function echap(ev) { if (ev.key === 'Escape') fermer(); }
+  function fermer() { voile.remove(); document.removeEventListener('keydown', echap); }
+  document.addEventListener('keydown', echap);
+  document.body.append(voile);
+  nom.focus();
 }
 // File d'envoi à la suite (demande de Greg, 14 nov. 2026) : un clic (ou Entrée) copie le mail du suivant et ouvre Outlook,
 // Greg colle (Ctrl+V) et envoie, puis revient : la ligne passe en « Mail envoyé » et le suivant est prêt.
@@ -2273,6 +2326,7 @@ async function blocParcours(att, re) {
       h('label', { class: 'doux', style: 'font-size:13px;display:flex;gap:6px;align-items:center' }, h('input', { type: 'checkbox', checked: f.prio, onchange: (e) => changer(() => { f.prio = e.target.checked; }) }), 'les 30 en priorité'),
       h('label', { class: 'doux', style: 'font-size:13px;display:flex;gap:6px;align-items:center' }, h('input', { type: 'checkbox', checked: f.mail, onchange: (e) => changer(() => { f.mail = e.target.checked; }) }), 'avec e-mail'),
       h('span', { style: 'flex:1' }),
+      h('button', { class: 'btn-contour', style: 'padding:8px 14px;font-size:13px', onclick: () => fenetreAjoutEntreprise(tous, acts, re) }, '+ Ajouter une entreprise'),
       aEnvoyer.length ? h('button', { class: 'btn', style: 'padding:8px 14px;font-size:13px', title: 'Suit les filtres choisis (département, activité, priorité, recherche)',
         onclick: () => ouvrirFileEnvoi('premier', aEnvoyer, re) }, `⚡ Envoyer à la suite (${nombre(aEnvoyer.length)})`) : '',
       aRelancerListe.length ? h('button', { class: 'btn-contour', style: 'padding:8px 14px;font-size:13px', onclick: () => ouvrirFileEnvoi('relance', aRelancerListe, re) }, `Relancer à la suite (${nombre(aRelancerListe.length)})`) : ''),
