@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WnyITvL7b3ZXHAWfLFyzmQDvvOk2Z7i6UPM6a8D1ARM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+LDgklnNIyh+ireuGG6Bx2rrlpWlkRztoJ5AYcI9B6g='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -389,6 +389,8 @@
   .tag-prio { color: var(--rouge); font-size: 10.5px; margin-left: 6px; font-weight: 700; letter-spacing: .3px; }
   .apercu-mail { color: #000; }
   .apercu-mail a { color: #1a5fb4; }
+  .apercu-mail td, .apercu-mail th { border: 0 !important; background: none; font-size: inherit; }
+  .apercu-mail tr:hover { background: none; }
   .menu-flottant { position: fixed; z-index: 70; background: var(--panneau); border: 1px solid var(--ligne); border-radius: 10px; padding: 8px; min-width: 240px; box-shadow: 0 18px 40px var(--ombre); }
   .menu-flottant button { display: flex; align-items: center; gap: 9px; width: 100%; background: none; border: 0; color: var(--creme); padding: 8px 10px; border-radius: 7px; font-size: 13.5px; text-align: left; }
   .menu-flottant button:hover { background: var(--panneau2); }
@@ -1719,12 +1721,12 @@ function mailRelance(p) {
     + P('On revient vers vous au sujet de notre message de la semaine dernière : <b>Tikette</b> sort le <b>14 décembre</b>, et on aimerait vraiment y proposer votre activité.')
     + P('La démarche prend <b>10 minutes</b> et elle est entièrement <b style="color:#E04E84">GRATUITE</b>.')
     + bouton + reponses
-    + P('À très vite,', '8px 0 14px') + SIGNATURE_YVAN
+    + P('À très vite,', '8px 0 14px') + signatureHtml()
     + `</td></tr></table></td></tr></table>`;
   const corps = ['Bonjour,', 'On revient vers vous au sujet de notre message de la semaine dernière : Tikette sort le 14 décembre, et on aimerait vraiment y proposer votre activité.',
     `La démarche prend 10 minutes et elle est entièrement GRATUITE. Tout est expliqué ici : ${url}`,
     'Ça vous tente ? Répondez simplement « oui », on s’occupe du reste.\nPas intéressé ? Répondez « Non merci » et on ne vous écrira plus.',
-    'À très vite,\n\nYvan DRACA\nCofondateur · Tikette\ntikette.fr · contact@tikette.fr\nChoisis l’ambiance, On organise.'].join('\n\n');
+    'À très vite,\n\n' + signatureTexte()].join('\n\n');
   const a = adresseProspect(p);
   return { a, objet, corps, html, mailto: `mailto:${encodeURIComponent(a)}?subject=${encodeURIComponent(objet)}` };
 }
@@ -1812,16 +1814,27 @@ function mailAttente(x, rang) {
     'À très vite,\nGreg et Yvan\nTikette · https://tikette.fr'].join('\n\n');
   return `mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(corps)}`;
 }
-// Signature d'Yvan (même rendu que la page Signatures mail).
-const SIGNATURE_YVAN = '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#1E1433;margin:0 0 22px">'
+// Signature des mails envoyés depuis la console : modifiable (Greg, 1er déc. 2026), gardée dans ce navigateur.
+const SIGNATURE_DEFAUT = { nom: 'Yvan DRACA', fonction: 'Cofondateur · Tikette', telephone: '', phrase: 'Choisis l’ambiance, On organise.' };
+function lireSignature() {
+  try { return { ...SIGNATURE_DEFAUT, ...JSON.parse(localStorage.getItem('console-signature') || '{}') }; } catch (e) { return { ...SIGNATURE_DEFAUT }; }
+}
+const echapHtml = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function signatureHtml(sig = lireSignature()) {
+  return '<!--sig--><table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#1E1433;margin:0 0 22px">'
   + '<tr><td style="padding:0 14px 0 0;vertical-align:middle"><img src="https://tikette.fr/mail/tikette.png?v=2" width="56" height="56" alt="Tikette" style="display:block;border:0;width:56px;height:56px;border-radius:12px"></td>'
   + '<td style="padding:2px 0 2px 14px;border-left:3px solid #FF6B9A;vertical-align:middle">'
-  + '<div style="font-size:15px;font-weight:bold;color:#1E1433">Yvan DRACA</div>'
-  + '<div style="font-size:13px;color:#6B6480">Cofondateur · Tikette</div>'
+  + `<div style="font-size:15px;font-weight:bold;color:#1E1433">${echapHtml(sig.nom)}</div>`
+  + (sig.fonction ? `<div style="font-size:13px;color:#6B6480">${echapHtml(sig.fonction)}</div>` : '')
   + '<div style="font-size:13px;margin-top:6px"><a href="https://tikette.fr" style="color:#FF6B9A;font-weight:bold;text-decoration:none">tikette.fr</a> &nbsp;·&nbsp; <a href="mailto:contact@tikette.fr" style="color:#4A4458;text-decoration:none">contact@tikette.fr</a></div>'
-  + '<div style="font-size:12px;color:#8A849A;font-style:italic;margin-top:4px">Choisis l’ambiance, On organise.</div>'
+  + (sig.telephone ? `<div style="font-size:13px;color:#4A4458;margin-top:2px">${echapHtml(sig.telephone)}</div>` : '')
+  + (sig.phrase ? `<div style="font-size:12px;color:#8A849A;font-style:italic;margin-top:4px">${echapHtml(sig.phrase)}</div>` : '')
   + '<div style="margin-top:8px;line-height:0"><a href="https://www.instagram.com/tikette.app/" style="text-decoration:none;display:inline-block;margin-right:6px"><img src="https://tikette.fr/mail/instagram.png" width="22" height="22" alt="Instagram" style="display:inline-block;border:0;width:22px;height:22px;vertical-align:middle"></a><a href="https://www.tiktok.com/@tikette.app" style="text-decoration:none;display:inline-block;margin-right:6px"><img src="https://tikette.fr/mail/tiktok.png" width="22" height="22" alt="TikTok" style="display:inline-block;border:0;width:22px;height:22px;vertical-align:middle"></a></div>'
   + '</td></tr><tr><td colspan="2" style="padding-top:12px;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#A39DB3">Tikette est une appli du studio <b style="color:#6B6480">Egg Not Found</b></td></tr></table>';
+}
+function signatureTexte(sig = lireSignature()) {
+  return [sig.nom, sig.fonction, 'tikette.fr · contact@tikette.fr', sig.telephone, sig.phrase].filter(Boolean).join('\n');
+}
 // Mail d'ouverture de l'espace pro : mis en forme (tableaux, styles en ligne : ce qu'Outlook garde au collage).
 function mailAcces(x, rang, lien) {
   const objet = 'Génial, on vous embarque sur Tikette !';
@@ -1851,7 +1864,7 @@ function mailAcces(x, rang, lien) {
       : P('<b>Pour vous connecter :</b> utilisez votre adresse de connexion et votre mot de passe (« Mot de passe oublié ? » si besoin).') + bouton('Ouvrir mon Espace Pro'))
     + P('Tikette sort le <b>14 décembre</b> : en créant vos activités dès maintenant, vous serez prêt pour le lancement.')
     + P('Une question, un doute ? Répondez simplement à ce mail, on est là.')
-    + P('À très vite,', '8px 0 14px') + SIGNATURE_YVAN
+    + P('À très vite,', '8px 0 14px') + signatureHtml()
     + `</td></tr></table></td></tr></table>`;
   const corps = ['Bonjour,', 'C’est encore nous, Greg et Yvan. Un grand merci pour votre « oui » — on est ravis de vous compter parmi nos tout premiers partenaires.',
     fondateur ? 'Et vous faites partie de nos partenaires fondateurs (0 % de commission jusqu’au 31 mars 2027, puis 8 % à vie).' : '',
@@ -1861,7 +1874,7 @@ function mailAcces(x, rang, lien) {
       : `Pour vous connecter : ${url} avec votre adresse de connexion et votre mot de passe.`,
     lien ? 'Ce lien est personnel et ne marche qu’une fois (valable 30 jours) : gardez-le pour vous. Ensuite, vous vous connecterez depuis « Espace Pro » de tikette.fr/pro avec votre e-mail et votre mot de passe. On ne vous demandera jamais votre mot de passe.' : '',
     'Tikette sort le 14 décembre : en créant vos activités dès maintenant, vous serez prêt pour le lancement.',
-    'Une question, un doute ? Répondez simplement à ce mail, on est là.', 'À très vite,\n\nYvan DRACA\nCofondateur · Tikette\ntikette.fr · contact@tikette.fr\nChoisis l’ambiance, On organise.'].filter(Boolean).join('\n\n');
+    'Une question, un doute ? Répondez simplement à ce mail, on est là.', 'À très vite,\n\n' + signatureTexte()].filter(Boolean).join('\n\n');
   return { a: x.email, objet, corps, html, mailto: `mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent(objet)}` };
 }
 // Bouton « Valider » (supabase/pro-acces.sql) : crée l'espace pro de l'entreprise et prépare le mail avec son lien
@@ -1960,13 +1973,13 @@ function mailFondateur(p, fondateur) {
     + bouton((fondateur ? 'Réserver ma place de fondateur' : 'Rejoindre Tikette') + ' &#10140;')
     + P('Dès qu’on a validé votre inscription, vous recevez l’accès à votre <b>Espace Pro</b> pour créer vos activités avant le lancement du <b>14 décembre</b>.')
     + P('Une question ? Répondez simplement à ce mail.')
-    + P('À très vite,', '8px 0 14px') + SIGNATURE_YVAN
+    + P('À très vite,', '8px 0 14px') + signatureHtml()
     + `</td></tr></table></td></tr></table>`;
   const corps = ['Bonjour,', 'Merci pour votre retour, ça nous fait vraiment plaisir que Tikette vous plaise !',
     fondateur ? 'Il reste encore des places de partenaire fondateur : 0 % de commission jusqu’au 31 mars 2027, puis 8 % à vie. Réservées aux 50 premiers inscrits.' : '',
     `Pour ${fondateur ? 'garder la vôtre' : 'rejoindre Tikette'}, il suffit de remplir le formulaire de tikette.fr/pro (2 minutes : votre activité, votre adresse, votre SIRET) : ${url}`,
     'Dès qu’on a validé votre inscription, vous recevez l’accès à votre Espace Pro pour créer vos activités avant le lancement du 14 décembre.',
-    'Une question ? Répondez simplement à ce mail.', 'À très vite,\n\nYvan DRACA\nCofondateur · Tikette\ntikette.fr · contact@tikette.fr\nChoisis l’ambiance, On organise.'].filter(Boolean).join('\n\n');
+    'Une question ? Répondez simplement à ce mail.', 'À très vite,\n\n' + signatureTexte()].filter(Boolean).join('\n\n');
   const a = adresseProspect(p);
   return { a, objet, corps, html, mailto: `mailto:${encodeURIComponent(a)}?subject=${encodeURIComponent(objet)}` };
 }
@@ -2001,23 +2014,25 @@ function mailMerci(x, rang) {
     + (fondateur ? encadre(`&#9733; <b>Vous êtes n° ${rang} : votre place de partenaire fondateur est réservée</b><br>0 % de commission jusqu’au 31 mars 2027, puis 8 % à vie.`) : '')
     + P('On vérifie vos informations et vous recevez très vite l’accès à votre <b>Espace Pro</b>, pour créer vos activités avant le lancement du <b>14 décembre</b>.')
     + P('Une question d’ici là ? Répondez simplement à ce mail.')
-    + P('À très vite,', '8px 0 14px') + SIGNATURE_YVAN
+    + P('À très vite,', '8px 0 14px') + signatureHtml()
     + `</td></tr></table></td></tr></table>`;
   const corps = ['Bonjour,', 'Merci pour votre inscription sur tikette.fr/pro, ça nous fait vraiment plaisir de vous compter parmi nos partenaires !',
     fondateur ? `Vous êtes n° ${rang} : votre place de partenaire fondateur est réservée (0 % de commission jusqu’au 31 mars 2027, puis 8 % à vie).` : '',
     'On vérifie vos informations et vous recevez très vite l’accès à votre Espace Pro, pour créer vos activités avant le lancement du 14 décembre.',
-    'Une question d’ici là ? Répondez simplement à ce mail.', 'À très vite,\n\nYvan DRACA\nCofondateur · Tikette\ntikette.fr · contact@tikette.fr\nChoisis l’ambiance, On organise.'].filter(Boolean).join('\n\n');
+    'Une question d’ici là ? Répondez simplement à ce mail.', 'À très vite,\n\n' + signatureTexte()].filter(Boolean).join('\n\n');
   const a = adresseProspect(x);
   return { a, objet, corps, html, mailto: `mailto:${encodeURIComponent(a)}?subject=${encodeURIComponent(objet)}` };
 }
 // Envoi direct depuis la console (fonction Supabase console-mail : boîte OVH contact@tikette.fr, sans Outlook).
 async function envoyerMailDirect(m) {
-  const html = m.html.includes('Yvan DRACA') ? m.html : m.html + '<br>' + SIGNATURE_YVAN;
-  const { data, error } = await sb.functions.invoke('console-mail', { body: { a: m.a, objet: m.objet, html, texte: m.corps } });
+  const html = m.html.includes('<!--sig-->') ? m.html : m.html + '<br>' + signatureHtml();
+  const texte = m.corps.includes(lireSignature().nom) ? m.corps : m.corps + '\n\n' + signatureTexte();
+  const { data, error } = await sb.functions.invoke('console-mail', { body: { a: m.a, objet: m.objet, html, texte } });
   if (error) {
     let msg = error.message;
     try { msg = (await error.context.json()).erreur || msg; } catch (e) {}
-    throw new Error(/not found|404/i.test(msg) ? 'La fonction console-mail n’est pas encore en ligne.' : msg);
+    throw new Error(/not found|404/i.test(msg) ? 'La fonction console-mail n’est pas encore en ligne.'
+      : /Failed to send|fetch/i.test(msg) ? 'Pas de réponse du serveur : le mail est peut-être quand même parti, vérifie avant de le renvoyer.' : msg);
   }
   return data;
 }
@@ -2035,7 +2050,7 @@ function fenetreMail(x, { rang, restePlaces, defaut, apres, premier }) {
   const dessiner = () => {
     m = fabrique[type]();
     objet.replaceChildren(h('span', { class: 'doux' }, 'Objet : '), h('b', {}, m.objet));
-    apercu.innerHTML = m.html.includes('Yvan DRACA') ? m.html : m.html + '<br>' + SIGNATURE_YVAN;
+    apercu.innerHTML = m.html.includes('<!--sig-->') ? m.html : m.html + '<br>' + signatureHtml();
     onglets.replaceChildren(...CHOIX.map(([k, l]) => h('button', { class: k === type ? 'btn mini' : 'btn-contour mini', onclick: () => { type = k; dessiner(); } }, l)));
     etat.textContent = '';
   };
@@ -2057,6 +2072,15 @@ function fenetreMail(x, { rang, restePlaces, defaut, apres, premier }) {
   const copierTexte = h('button', { class: 'btn-lien', style: 'font-size:12.5px', onclick: async () => {
     try { await navigator.clipboard.writeText(m.corps); etat.textContent = 'Texte copié ✓'; } catch (e) { etat.textContent = 'Copie impossible.'; }
   } }, 'copier le texte seul');
+  // Modifier la signature (gardée dans ce navigateur : chacun peut avoir la sienne).
+  const sig = lireSignature();
+  const champSig = (cle, ph) => h('input', { class: 'champ', style: 'padding:7px 10px;font-size:13px', value: sig[cle] || '', placeholder: ph, oninput: (e) => { sig[cle] = e.target.value; } });
+  const blocSig = h('div', { hidden: true, style: 'margin-top:12px;padding:12px;border:1px solid var(--ligne);border-radius:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px' },
+    champSig('nom', 'Prénom NOM'), champSig('fonction', 'Fonction (ex. Cofondateur · Tikette)'), champSig('telephone', 'Téléphone (facultatif)'), champSig('phrase', 'Petite phrase (facultatif)'),
+    h('div', { style: 'display:flex;gap:10px;align-items:center' },
+      h('button', { class: 'btn mini', onclick: () => { try { localStorage.setItem('console-signature', JSON.stringify(sig)); } catch (e) {} dessiner(); etat.textContent = 'Signature enregistrée ✓'; } }, 'Enregistrer'),
+      h('button', { class: 'btn-lien', style: 'font-size:12.5px', onclick: () => { try { localStorage.removeItem('console-signature'); } catch (e) {} Object.assign(sig, SIGNATURE_DEFAUT); blocSig.querySelectorAll('input').forEach((i, n) => { i.value = sig[['nom', 'fonction', 'telephone', 'phrase'][n]] || ''; }); dessiner(); } }, 'Remettre celle d’Yvan')));
+  const boutonSig = h('button', { class: 'btn-lien', style: 'font-size:12.5px', onclick: () => { blocSig.hidden = !blocSig.hidden; } }, 'modifier la signature');
   // Envoi de test vers sa propre adresse : gardée dans ce navigateur seulement (le dépôt de la console est public).
   let adrTest = ''; try { adrTest = localStorage.getItem('console-adresse-test') || ''; } catch (e) {}
   const champTest = h('input', { class: 'champ', style: 'flex:1;min-width:180px;padding:7px 10px;font-size:13px', value: adrTest, placeholder: 'ton adresse perso' });
@@ -2077,8 +2101,8 @@ function fenetreMail(x, { rang, restePlaces, defaut, apres, premier }) {
       objet, apercu,
       h('div', { style: 'display:flex;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;border:1px dashed var(--ligne2);border-radius:10px;flex-wrap:wrap' },
         h('b', { style: 'font-size:13px' }, 'Test'), h('span', { class: 'doux', style: 'font-size:12.5px' }, 'm’envoyer ce mail à'), champTest, test),
-      h('div', { style: 'display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap' }, envoyer, copier, copierTexte, h('span', { class: 'doux', style: 'font-size:12px' }, 'Part de contact@tikette.fr, les réponses arrivent dans cette boîte.')),
-      etat));
+      h('div', { style: 'display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap' }, envoyer, copier, copierTexte, boutonSig, h('span', { class: 'doux', style: 'font-size:12px' }, 'Part de contact@tikette.fr, les réponses arrivent dans cette boîte.')),
+      blocSig, etat));
   function echap(e) { if (e.key === 'Escape') fermer(); }
   function fermer() { voile.remove(); document.removeEventListener('keydown', echap); }
   document.addEventListener('keydown', echap);
