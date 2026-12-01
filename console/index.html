@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-z17arta6j8F+GFDiibGKMSRjBWL95mn7tEh4Mvnpmps='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y6RAWP0OmUYYKcAE04HYnGAZCj4CWTUMRPacEEk5Luc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -1954,6 +1954,20 @@ function mailFondateur(p, fondateur) {
   const a = adresseProspect(p);
   return { a, objet, corps, html, mailto: `mailto:${encodeURIComponent(a)}?subject=${encodeURIComponent(objet)}` };
 }
+// Petit bouton « copier » à côté d'une adresse (demande de Greg, 1er déc. 2026).
+function boutonCopier(texte) {
+  const b = h('button', { class: 'btn-lien', title: 'Copier l’adresse', 'aria-label': 'Copier l’adresse', style: 'margin-left:6px;font-size:12px;text-decoration:none', onclick: async (e) => {
+    e.stopPropagation();
+    let ok = false;
+    try { await navigator.clipboard.writeText(texte); ok = true; } catch (err) {
+      const t = h('textarea', { style: 'position:fixed;left:-9999px' }); t.value = texte; document.body.append(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (e2) {} t.remove();
+    }
+    b.textContent = ok ? '✓ copié' : 'copie impossible';
+    setTimeout(() => { b.textContent = '⧉ copier'; }, 1500);
+  } }, '⧉ copier');
+  return b;
+}
 // Mail « merci pour votre inscription » (liste d'attente de tikette.fr/pro), même style que le mail « place de fondateur ».
 function mailMerci(x, rang) {
   const fondateur = rang && rang <= 50;
@@ -2021,14 +2035,17 @@ function fenetreMail(x, { rang, restePlaces, defaut, apres }) {
   const copier = h('button', { class: 'btn-lien', style: 'font-size:12.5px', onclick: async () => {
     const ok = await copierMailProspect({ ...m, a: champ.value.trim() });
     etat.textContent = ok ? 'Copié ✓ · Ctrl+V dans un nouveau mail' : 'Copie impossible.';
-  } }, 'ou copier pour Outlook');
+  } }, 'copier le mail (mis en forme)');
+  const copierTexte = h('button', { class: 'btn-lien', style: 'font-size:12.5px', onclick: async () => {
+    try { await navigator.clipboard.writeText(m.corps); etat.textContent = 'Texte copié ✓'; } catch (e) { etat.textContent = 'Copie impossible.'; }
+  } }, 'copier le texte seul');
   const voile = h('div', { class: 'voile', onclick: (e) => { if (e.target === voile) fermer(); } },
     h('div', { class: 'fenetre', style: 'max-width:760px' },
       h('div', { class: 'haut-fenetre' }, h('h1', { class: 'titre', style: 'margin:0;font-size:20px' }, 'Envoyer un mail · ', nomCourt(x.nom || '')), h('button', { class: 'btn-contour', onclick: () => fermer() }, 'Fermer')),
       onglets,
-      h('div', { style: 'display:flex;gap:8px;align-items:center;margin-top:12px' }, h('span', { class: 'doux', style: 'font-size:13px' }, 'À'), champ),
+      h('div', { style: 'display:flex;gap:8px;align-items:center;margin-top:12px' }, h('span', { class: 'doux', style: 'font-size:13px' }, 'À'), champ, h('button', { class: 'btn-contour mini', onclick: async () => { try { await navigator.clipboard.writeText(champ.value.trim()); etat.textContent = 'Adresse copiée ✓'; } catch (e) { etat.textContent = 'Copie impossible.'; } } }, 'Copier l’adresse')),
       objet, apercu,
-      h('div', { style: 'display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap' }, envoyer, copier, h('span', { class: 'doux', style: 'font-size:12px' }, 'Part de contact@tikette.fr, les réponses arrivent dans cette boîte.')),
+      h('div', { style: 'display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap' }, envoyer, copier, copierTexte, h('span', { class: 'doux', style: 'font-size:12px' }, 'Part de contact@tikette.fr, les réponses arrivent dans cette boîte.')),
       etat));
   function echap(e) { if (e.key === 'Escape') fermer(); }
   function fermer() { voile.remove(); document.removeEventListener('keydown', echap); }
@@ -2169,7 +2186,7 @@ async function blocParcours(att, re) {
       h('td', {}, h('b', {}, nomCourt(p.nom)), p.priorite ? h('span', { style: 'color:var(--rouge);font-size:10.5px;margin-left:6px;font-weight:700' }, 'PRIORITÉ') : '',
         h('div', { class: 'doux', style: 'font-size:12px' }, p.activite, ' · ', p.commune, ' (', p.departement, ')', p.site ? [' · ', h('a', { href: p.site, target: '_blank', rel: 'noopener', style: 'color:var(--doux)' }, 'site')] : ''),
         p.note ? h('div', { class: 'doux', style: 'font-size:11.5px;max-width:320px' }, p.note) : ''),
-      h('td', { style: 'font-size:12.5px' }, adr || h('span', { class: 'doux' }, '—'), h('div', { class: 'doux', style: 'font-size:12px' }, String(p.telephone || '').split(' / ')[0])),
+      h('td', { style: 'font-size:12.5px' }, adr ? [adr, boutonCopier(adr)] : h('span', { class: 'doux' }, '—'), h('div', { class: 'doux', style: 'font-size:12px' }, String(p.telephone || '').split(' / ')[0])),
       h('td', {}, choixEtape(p), quand ? h('div', { class: 'doux', style: 'font-size:11.5px;margin-top:3px' }, quand) : '', aRelancer(p) ? h('div', { style: 'color:var(--jaune);font-size:11.5px' }, 'À relancer') : ''),
       h('td', { style: 'white-space:nowrap' }, actions, adr ? petit('✉ Mail', () => fenetreMail(p, { restePlaces,
           defaut: ['interesse', 'invite'].includes(s) ? 'inscription' : 'relance',
@@ -2182,7 +2199,7 @@ async function blocParcours(att, re) {
       h('td', {}, h('b', {}, x.nom), fond ? badgeFondateur() : '',
         h('div', { class: 'doux', style: 'font-size:12px' }, x.activite || '—', ' · ', x.commune || '?', x.code_postal ? ` (${x.code_postal.slice(0, 2)})` : '', x.depuis_prospection ? ' · via la prospection' : ''),
         h('div', { class: 'doux', style: 'font-size:11.5px' }, 'Inscrit le ', dateFr(x.cree_le), x.siret ? ' · SIRET ' + x.siret : ' · sans SIRET', x.tentatives > 1 ? ` · ${x.tentatives} envois` : '')),
-      h('td', { style: 'font-size:12.5px' }, h('a', { href: 'mailto:' + x.email, style: 'color:inherit' }, x.email), h('div', { class: 'doux', style: 'font-size:12px' }, x.telephone || ''),
+      h('td', { style: 'font-size:12.5px' }, h('a', { href: 'mailto:' + x.email, style: 'color:inherit' }, x.email), boutonCopier(x.email), h('div', { class: 'doux', style: 'font-size:12px' }, x.telephone || ''),
         x.site ? h('a', { href: x.site, target: '_blank', rel: 'noopener', class: 'doux', style: 'font-size:12px' }, 'site') : ''),
       h('td', {}, pastilleEtape(e, e === 'active' ? 'Espace activé' : e === 'valide' ? 'Validé' : 'Inscrit')),
       h('td', {}, boutonAcces(x, x.rang, re),
