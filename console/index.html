@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7X9ToP5e2wZbv061MdcOZJw+N8pcPb0hygLZ5/nDl+U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WnyITvL7b3ZXHAWfLFyzmQDvvOk2Z7i6UPM6a8D1ARM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -1936,7 +1936,9 @@ function blocAttente(a, re) {
 const ETAPES_PROSPECT = { a_contacter: 'À contacter', envoye: 'Mail envoyé', relance: 'Relancé', appele: 'Appelé', interesse: 'Intéressé', invite: 'Invité à s’inscrire', inscrit: 'Inscrit', non: 'Non merci' };
 const COULEUR_ETAPE = { a_contacter: ['#F1F1F1', '#777'], envoye: ['#EEF2FF', '#3949AB'], relance: ['#EEF2FF', '#3949AB'], appele: ['#EEF2FF', '#3949AB'],
   interesse: ['#FFF0F5', '#C2185B'], invite: ['#FFF0F5', '#C2185B'], inscrit: ['#FFF4D6', '#8A6100'], valide: ['#FFF4D6', '#8A6100'], active: ['#E7F7EE', '#1B7A43'], non: ['#F1F1F1', '#999'] };
-let filtreParcours = { etape: '', q: '', dep: '', act: '', prio: false, mail: true }, pageParcours = 0;
+function garderVue() { try { localStorage.setItem('console-partenaires-vue', JSON.stringify({ tri: filtreParcours.tri, par: filtreParcours.par })); } catch (e) {} }
+let filtreParcours = { etape: '', q: '', dep: '', act: '', prio: false, mail: true, tri: 'etape', par: 50 }, pageParcours = 0;
+try { const g = JSON.parse(localStorage.getItem('console-partenaires-vue') || '{}'); if (g.tri) filtreParcours.tri = g.tri; if (g.par) filtreParcours.par = g.par; } catch (e) {}
 const pastilleEtape = (cle, texte) => h('span', { style: `display:inline-block;font-size:12px;padding:4px 10px;border-radius:999px;font-weight:600;white-space:nowrap;background:${COULEUR_ETAPE[cle][0]};color:${COULEUR_ETAPE[cle][1]}` }, texte);
 const badgeFondateur = () => h('div', { style: 'margin:3px 0 2px' }, h('span', { style: 'display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:2px 7px;border-radius:6px;background:#F2B70F;color:#3a2a00' }, '★ FONDATEUR'));
 // Mail « place de fondateur » (ou « place de partenaire » une fois les 50 places prises) : même style que le mail d'accès.
@@ -2027,7 +2029,7 @@ function fenetreMail(x, { rang, restePlaces, defaut, apres, premier }) {
   let type = defaut || 'relance', m = fabrique[type]();
   const champ = h('input', { class: 'champ', style: 'flex:1;min-width:0', value: m.a || '', placeholder: 'adresse@exemple.fr' });
   const objet = h('div', { style: 'font-size:13px;margin:10px 0 6px' });
-  const apercu = h('div', { class: 'apercu-mail', style: 'max-height:52vh;overflow:auto;border:1px solid var(--ligne);border-radius:10px;background:#fff;padding:12px 14px' });
+  const apercu = h('div', { class: 'apercu-mail', style: 'max-height:44vh;overflow:auto;border:1px solid var(--ligne);border-radius:10px;background:#fff;padding:12px 14px' });
   const etat = h('div', { class: 'doux', style: 'font-size:13px;min-height:18px;margin-top:8px' });
   const onglets = h('div', { class: 'segments', style: 'display:flex;gap:6px;flex-wrap:wrap' });
   const dessiner = () => {
@@ -2073,9 +2075,9 @@ function fenetreMail(x, { rang, restePlaces, defaut, apres, premier }) {
       onglets,
       h('div', { style: 'display:flex;gap:8px;align-items:center;margin-top:12px' }, h('span', { class: 'doux', style: 'font-size:13px' }, 'À'), champ, h('button', { class: 'btn-contour mini', onclick: async () => { try { await navigator.clipboard.writeText(champ.value.trim()); etat.textContent = 'Adresse copiée ✓'; } catch (e) { etat.textContent = 'Copie impossible.'; } } }, 'Copier l’adresse')),
       objet, apercu,
+      h('div', { style: 'display:flex;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;border:1px dashed var(--ligne2);border-radius:10px;flex-wrap:wrap' },
+        h('b', { style: 'font-size:13px' }, 'Test'), h('span', { class: 'doux', style: 'font-size:12.5px' }, 'm’envoyer ce mail à'), champTest, test),
       h('div', { style: 'display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap' }, envoyer, copier, copierTexte, h('span', { class: 'doux', style: 'font-size:12px' }, 'Part de contact@tikette.fr, les réponses arrivent dans cette boîte.')),
-      h('div', { style: 'display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--ligne);flex-wrap:wrap' },
-        h('span', { class: 'doux', style: 'font-size:12.5px' }, 'Tester d’abord sur'), champTest, test),
       etat));
   function echap(e) { if (e.key === 'Escape') fermer(); }
   function fermer() { voile.remove(); document.removeEventListener('keydown', echap); }
@@ -2203,17 +2205,31 @@ async function blocParcours(att, re) {
   if (['', 'inscrit', 'active', 'fondateurs'].includes(f.etape)) lignes.push(...inscrits.filter((x) => garde(x)
     && (f.etape === '' || (f.etape === 'fondateurs' ? x.rang <= 50 : f.etape === 'active' ? x.active_le : !x.active_le))).map((x) => ({ type: 'inscrit', x })));
   if (!['inscrit', 'active', 'fondateurs'].includes(f.etape)) {
-    const ordre = { interesse: 0, invite: 1, envoye: 2, relance: 2, appele: 2, a_contacter: 3, non: 4 };
     lignes.push(...tous.filter((p) => p.statut !== 'inscrit' && garde(p) && (!f.etape || groupe[p.statut] === f.etape) && (!f.dep || p.departement === f.dep) && dansSection(p, f.region)
       && (!f.prio || p.priorite) && (!f.mail || p.email || p.statut !== 'a_contacter'))
-      .sort((a, b) => (ordre[a.statut] - ordre[b.statut]) || (b.priorite - a.priorite) || (aRelancer(b) - aRelancer(a)))
       .map((p) => ({ type: 'prospect', x: p })));
   }
+  // Tri (Greg, 1er déc. 2026) : par étape = fondateurs, autres inscrits, intéressés, relancés, mail envoyé, à contacter, non merci.
+  const RANG_ETAPE = { interesse: 2, invite: 2, relance: 3, envoye: 4, appele: 4, a_contacter: 5, non: 6 };
+  const rangEtape = (l) => (l.type === 'inscrit' ? (l.x.rang <= 50 ? 0 : 1) : RANG_ETAPE[l.x.statut] ?? 7);
+  const dernierContact = (l) => Math.max(...[l.x.relance_le, l.x.contacte_le, l.x.invite_le, l.x.cree_le].filter(Boolean).map((d) => +new Date(d)), 0);
+  const depDe = (l) => l.x.departement || String(l.x.code_postal || '').slice(0, 2);
+  const alpha = (a, b) => String(a.x.nom || '').localeCompare(String(b.x.nom || ''), 'fr', { sensitivity: 'base' });
+  const TRIS = {
+    etape: (a, b) => (rangEtape(a) - rangEtape(b)) || (a.type === 'inscrit' ? a.x.rang - b.x.rang : (b.x.priorite - a.x.priorite) || (aRelancer(b.x) - aRelancer(a.x)) || alpha(a, b)),
+    az: alpha, za: (a, b) => alpha(b, a),
+    recent: (a, b) => (dernierContact(b) - dernierContact(a)) || alpha(a, b),
+    ancien: (a, b) => ((dernierContact(a) || Infinity) - (dernierContact(b) || Infinity)) || alpha(a, b),
+    ville: (a, b) => String(a.x.commune || '').localeCompare(String(b.x.commune || ''), 'fr') || alpha(a, b),
+    dep: (a, b) => depDe(a).localeCompare(depDe(b)) || String(a.x.commune || '').localeCompare(String(b.x.commune || ''), 'fr') || alpha(a, b),
+    activite: (a, b) => String(a.x.activite || '').localeCompare(String(b.x.activite || ''), 'fr') || alpha(a, b),
+  };
+  lignes.sort(TRIS[f.tri] || TRIS.etape);
   // Files d'envoi à la suite : mêmes filtres que la liste (sauf l'étape), priorités d'abord.
   const pourFile = (p) => garde(p) && (!f.dep || p.departement === f.dep) && dansSection(p, f.region) && (!f.prio || p.priorite) && adresseProspect(p);
   const aEnvoyer = tous.filter((p) => p.statut === 'a_contacter' && pourFile(p)).sort((a, b) => b.priorite - a.priorite);
   const aRelancerListe = tous.filter((p) => aRelancer(p) && pourFile(p)).sort((a, b) => new Date(a.contacte_le) - new Date(b.contacte_le));
-  const PAR = 50, pages = Math.max(1, Math.ceil(lignes.length / PAR)); pageParcours = Math.min(pageParcours, pages - 1);
+  const PAR = f.par || 50, pages = Math.max(1, Math.ceil(lignes.length / PAR)); pageParcours = Math.min(pageParcours, pages - 1);
   const morceau = lignes.slice(pageParcours * PAR, pageParcours * PAR + PAR);
   const maj = async (p, statut, note) => { Object.assign(p, await rpc('console_prospect_maj', { p_id: p.id, p_statut: statut ?? null, p_note: note ?? null })); };
   const copierPuis = async (b, m, apres) => {
@@ -2326,6 +2342,13 @@ async function blocParcours(att, re) {
       h('label', { class: 'doux', style: 'font-size:13px;display:flex;gap:6px;align-items:center' }, h('input', { type: 'checkbox', checked: f.prio, onchange: (e) => changer(() => { f.prio = e.target.checked; }) }), 'les 30 en priorité'),
       h('label', { class: 'doux', style: 'font-size:13px;display:flex;gap:6px;align-items:center' }, h('input', { type: 'checkbox', checked: f.mail, onchange: (e) => changer(() => { f.mail = e.target.checked; }) }), 'avec e-mail'),
       h('span', { style: 'flex:1' }),
+      h('label', { class: 'doux', style: 'font-size:13px;display:flex;gap:6px;align-items:center' }, 'Trier',
+        h('select', { class: 'champ', style: 'width:auto;padding:7px 10px;font-size:13px', onchange: (e) => changer(() => { f.tri = e.target.value; garderVue(); }) },
+          [['etape', 'Par étape'], ['az', 'Nom A → Z'], ['za', 'Nom Z → A'], ['recent', 'Dernier contact (récent)'], ['ancien', 'Dernier contact (ancien)'], ['ville', 'Ville'], ['dep', 'Département'], ['activite', 'Activité']]
+            .map(([v, l]) => h('option', { value: v, selected: v === f.tri }, l)))),
+      h('label', { class: 'doux', style: 'font-size:13px;display:flex;gap:6px;align-items:center' }, 'Afficher',
+        h('select', { class: 'champ', style: 'width:auto;padding:7px 10px;font-size:13px', onchange: (e) => changer(() => { f.par = Number(e.target.value); garderVue(); }) },
+          [50, 100, 500, 1000].map((n) => h('option', { value: n, selected: n === PAR }, String(n))))),
       h('button', { class: 'btn-contour', style: 'padding:8px 14px;font-size:13px', onclick: () => fenetreAjoutEntreprise(tous, acts, re) }, '+ Ajouter une entreprise'),
       aEnvoyer.length ? h('button', { class: 'btn', style: 'padding:8px 14px;font-size:13px', title: 'Suit les filtres choisis (département, activité, priorité, recherche)',
         onclick: () => ouvrirFileEnvoi('premier', aEnvoyer, re) }, `⚡ Envoyer à la suite (${nombre(aEnvoyer.length)})`) : '',
