@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-F8MigfB2QGEWuvaghOqvs/1BkjCSSWVlymSbhVIUKIU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ciATLf/SeShYkAU8YtQLuc5xKQyC6q8YDtGDhXlAP38='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -527,8 +527,10 @@
     <div class="marque" data-marque="18"></div>
     <div class="doux" style="font-size:14px">Console du studio, réservée à admin@ et contact@eggnotfound.fr.</div>
     <form id="form-email" class="bloc">
-      <input id="email" class="champ" type="email" autocomplete="email" placeholder="admin@eggnotfound.fr" required>
-      <button class="btn" type="submit">Recevoir mon code</button>
+      <input id="email" class="champ" type="email" autocomplete="username" placeholder="admin@eggnotfound.fr" required>
+      <input id="mdp" class="champ" type="password" autocomplete="current-password" placeholder="Mot de passe">
+      <button class="btn" type="submit" data-mode="mdp">Me connecter</button>
+      <button class="btn-lien" type="submit" data-mode="code" formnovalidate>Pas de mot de passe ? Recevoir un code par e-mail</button>
     </form>
     <form id="form-code" class="bloc" hidden>
       <div class="doux" style="font-size:13px">Code envoyé à <b id="email-envoye"></b>.</div>
@@ -701,9 +703,17 @@ document.getElementById('form-email').addEventListener('submit', async (e) => {
       ? 'Il manque « .fr » à la fin : ' + email + '.fr'
       : 'Seules admin@eggnotfound.fr et contact@eggnotfound.fr ont accès à la console.');
   }
-  const bouton = e.submitter; bouton.disabled = true; dire('');
+  const mdp = document.getElementById('mdp').value;
+  const parCode = e.submitter?.dataset.mode === 'code' || !mdp;
+  const bouton = e.submitter; if (bouton) bouton.disabled = true; dire('');
+  if (!parCode) {
+    const { error } = await sb.auth.signInWithPassword({ email, password: mdp });
+    if (bouton) bouton.disabled = false;
+    if (error) return dire(/invalid/i.test(error.message) ? 'Mot de passe incorrect (ou pas encore choisi : reçois un code, puis Paramètres › Choisir mon mot de passe).' : 'Connexion impossible : ' + error.message);
+    return demarrer();
+  }
   const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-  bouton.disabled = false;
+  if (bouton) bouton.disabled = false;
   if (error) return dire(/rate|seconds/i.test(error.message) ? 'Patiente une minute avant de redemander un code.' : 'Envoi impossible : ' + error.message);
   document.getElementById('email-envoye').textContent = email;
   document.getElementById('form-email').hidden = true;
@@ -882,6 +892,26 @@ appliquerTheme(themeChoisi);
 const RUBRIQUES = [['Studio', 'ensemble', ['ensemble', 'objectifs', 'dixans']], ['Tikette', 'tikette', ['tikette', 'espacepro', 'retours', 'offres']],
   ['Applis et jeux', null, []], ['Finances', 'couts', ['couts', 'avances']], ['Organisation', 'afaire', ['afaire', 'partenaires', 'signatures']]];
 const rubriqueCourante = () => (courant.nom === 'appli' ? 'Applis et jeux' : (PLAN[courant.nom] || ['Studio'])[0]);
+// Mot de passe de la console : se connecter sans attendre le code par e-mail (OVH le livre parfois 10 min après).
+function choisirMotDePasse(ligne) {
+  const champ = h('input', { class: 'champ', type: 'password', autocomplete: 'new-password', placeholder: '10 caractères minimum' });
+  const info = h('div', { class: 'doux', style: 'font-size:12px' }, '');
+  const valider = h('button', { class: 'btn', onclick: async (ev) => {
+    ev.stopPropagation();
+    const mdp = champ.value;
+    if (mdp.length < 10) { info.textContent = 'Au moins 10 caractères.'; return; }
+    valider.disabled = true; info.textContent = '';
+    const { error } = await sb.auth.updateUser({ password: mdp });
+    valider.disabled = false;
+    if (error) { info.textContent = /reauth|recent/i.test(error.message) ? 'Supabase demande une connexion récente : déconnecte-toi, reconnecte-toi avec un code, puis recommence.' : 'Impossible : ' + error.message; return; }
+    info.textContent = 'C’est fait : la prochaine fois, connecte-toi avec ce mot de passe.';
+    champ.value = '';
+  } }, 'Enregistrer');
+  const bloc = h('div', { class: 'bloc', style: 'gap:6px;padding:6px 0', onclick: (ev) => ev.stopPropagation() }, champ, valider, info);
+  ligne.replaceWith(bloc);
+  champ.focus();
+  champ.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') valider.click(); });
+}
 function menuFlottant(bouton, contenu) {
   document.querySelector('.menu-flottant')?.remove();
   const r = bouton.getBoundingClientRect();
@@ -907,6 +937,7 @@ function dessinerNav() {
       h('button', { class: themeChoisi === v ? 'on' : '', 'aria-pressed': String(themeChoisi === v), onclick: () => { appliquerTheme(v); choix.querySelectorAll('button').forEach((x) => { const on = x.textContent === l; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); } }, l)));
     menuFlottant(reglages, [h('div', { class: 'lab-m' }, 'Apparence'), choix,
       h('button', { onclick: () => { document.querySelector('.menu-flottant')?.remove(); ouvrirLiens(); } }, ic('fleche'), 'Liens rapides'),
+      h('button', { onclick: (ev) => { ev.stopPropagation(); choisirMotDePasse(ev.currentTarget); } }, ic('coche'), 'Choisir mon mot de passe'),
       h('div', { class: 'compte' }, 'Connecté : ', h('b', { style: 'color:var(--creme)' }, email)),
       h('button', { onclick: async () => { await sb.auth.signOut(); location.hash = ''; location.reload(); } }, ic('sortie'), 'Se déconnecter')]);
   } }, ic('reglages'));
