@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7+cnvsGrml9qQY4nZImucs3WC5Tw/NYs/zupZLC2feg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-F8MigfB2QGEWuvaghOqvs/1BkjCSSWVlymSbhVIUKIU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -1637,9 +1637,14 @@ async function pageOffres() {
 // ───────── Prospection (entreprises à contacter pour Tikette) ─────────
 const STATUTS_PROSPECT = { a_contacter: 'À contacter', envoye: 'Mail envoyé', relance: 'Relancé', appele: 'Appelé', inscrit: 'Inscrit', non: 'Non merci' };
 const COULEUR_PROSPECT = { a_contacter: 'var(--doux)', envoye: 'var(--jaune)', relance: 'var(--jaune)', appele: 'var(--jaune)', inscrit: 'var(--vert)', non: 'var(--rose)' };
-let prospectsCache = null, filtreProspect = { vue: 'priorite', dep: '', act: '', statut: '', q: '', mail: true }, pageProspect = 0, placesFondateur = null;
+let prospectsCache = null, filtreProspect = { vue: 'priorite', region: '', dep: '', act: '', statut: '', q: '', mail: true }, pageProspect = 0, placesFondateur = null;
 const nomCourt = (n) => String(n || '').split(/ - | – | \| /)[0].trim();
 const REGION_PROSPECT = { '30': 'du Gard', '84': 'du Vaucluse', '13': 'des Bouches-du-Rhône', '34': 'de l’Hérault' };
+// Sections de la prospection (demande de Greg, 1er déc. 2026 : Île-de-France en plus du Sud).
+const SECTIONS_PROSPECT = [['', 'Toutes les régions'], ['sud', 'Sud (30, 84, 13, 34)'], ['idf', 'Île-de-France']];
+const DEPS_SECTION = { sud: ['30', '84', '13', '34'], idf: ['75', '77', '78', '91', '92', '93', '94', '95'] };
+const NOM_DEP = { '30': 'Gard', '84': 'Vaucluse', '13': 'Bouches-du-Rhône', '34': 'Hérault', '75': 'Paris', '77': 'Seine-et-Marne', '78': 'Yvelines', '91': 'Essonne', '92': 'Hauts-de-Seine', '93': 'Seine-Saint-Denis', '94': 'Val-de-Marne', '95': 'Val-d’Oise' };
+const dansSection = (p, sec) => !sec || (DEPS_SECTION[sec] || []).includes(p.departement);
 // Mail de prospection validé par Greg (10 nov. 2026) : selfie hébergé sur tikette.fr/mail, collé tel quel dans Outlook (Ctrl+V).
 // Quand une entreprise a plusieurs adresses, prendre celle du même domaine que son site (la 1re est parfois mal tapée par l'office de tourisme).
 function adresseProspect(p) {
@@ -2002,13 +2007,13 @@ async function blocParcours(att, re) {
     && (f.etape === '' || (f.etape === 'fondateurs' ? x.rang <= 50 : f.etape === 'active' ? x.active_le : !x.active_le))).map((x) => ({ type: 'inscrit', x })));
   if (!['inscrit', 'active', 'fondateurs'].includes(f.etape)) {
     const ordre = { interesse: 0, invite: 1, envoye: 2, relance: 2, appele: 2, a_contacter: 3, non: 4 };
-    lignes.push(...tous.filter((p) => p.statut !== 'inscrit' && garde(p) && (!f.etape || groupe[p.statut] === f.etape) && (!f.dep || p.departement === f.dep)
+    lignes.push(...tous.filter((p) => p.statut !== 'inscrit' && garde(p) && (!f.etape || groupe[p.statut] === f.etape) && (!f.dep || p.departement === f.dep) && dansSection(p, f.region)
       && (!f.prio || p.priorite) && (!f.mail || p.email || p.statut !== 'a_contacter'))
       .sort((a, b) => (ordre[a.statut] - ordre[b.statut]) || (b.priorite - a.priorite) || (aRelancer(b) - aRelancer(a)))
       .map((p) => ({ type: 'prospect', x: p })));
   }
   // Files d'envoi à la suite : mêmes filtres que la liste (sauf l'étape), priorités d'abord.
-  const pourFile = (p) => garde(p) && (!f.dep || p.departement === f.dep) && (!f.prio || p.priorite) && adresseProspect(p);
+  const pourFile = (p) => garde(p) && (!f.dep || p.departement === f.dep) && dansSection(p, f.region) && (!f.prio || p.priorite) && adresseProspect(p);
   const aEnvoyer = tous.filter((p) => p.statut === 'a_contacter' && pourFile(p)).sort((a, b) => b.priorite - a.priorite);
   const aRelancerListe = tous.filter((p) => aRelancer(p) && pourFile(p)).sort((a, b) => new Date(a.contacte_le) - new Date(b.contacte_le));
   const PAR = 50, pages = Math.max(1, Math.ceil(lignes.length / PAR)); pageParcours = Math.min(pageParcours, pages - 1);
@@ -2071,7 +2076,7 @@ async function blocParcours(att, re) {
         h('input', { class: 'champ', style: 'display:block;margin-top:6px;padding:4px 8px;font-size:12px;max-width:220px', value: x.note || '', placeholder: 'Note…', maxlength: 500,
           onchange: async (ev) => { await rpc('console_pro_attente_maj', { p_id: x.id, p_note: ev.target.value }); } })));
   };
-  const deps = [...new Set(tous.map((p) => p.departement))].filter(Boolean).sort(), acts = [...new Set([...tous, ...inscrits].map((p) => p.activite))].filter(Boolean).sort();
+  const deps = [...new Set(tous.filter((p) => dansSection(p, f.region)).map((p) => p.departement))].filter(Boolean).sort(), acts = [...new Set([...tous, ...inscrits].map((p) => p.activite))].filter(Boolean).sort();
   const sel = (valeur, options, change, tout) => h('select', { class: 'champ', style: 'width:auto;padding:7px 10px;font-size:13px', onchange: (e) => change(e.target.value) },
     h('option', { value: '' }, tout), options.map(([v, l]) => h('option', { value: v, selected: v === valeur }, l)));
   const changer = (fn) => { fn(); pageParcours = 0; re(); };
@@ -2100,9 +2105,12 @@ async function blocParcours(att, re) {
       carteFond),
     h('div', { class: 'periodes', style: 'margin:16px 0 10px;flex-wrap:wrap' }, ETAPES_FILTRE.map(([k, l, c]) =>
       h('button', { class: 'periode' + (f.etape === k ? ' actif' : ''), onclick: () => changer(() => { f.etape = k; }) }, l, c !== undefined ? h('span', { style: 'opacity:.6;margin-left:5px' }, nombre(c)) : ''))),
+    h('div', { class: 'periodes', style: 'margin:0 0 10px;flex-wrap:wrap' }, SECTIONS_PROSPECT.map(([k, l]) =>
+      h('button', { class: 'periode' + ((f.region || '') === k ? ' actif' : ''), onclick: () => changer(() => { f.region = k; f.dep = ''; }) }, l,
+        h('span', { style: 'opacity:.6;margin-left:5px' }, nombre(tous.filter((p) => dansSection(p, k)).length))))),
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px' },
       h('input', { class: 'champ', style: 'width:240px;padding:7px 12px;font-size:13px', placeholder: 'Chercher un nom, une ville…', value: f.q, onchange: (e) => changer(() => { f.q = e.target.value; }) }),
-      sel(f.dep, deps.map((d) => [d, 'Dép. ' + d]), (v) => changer(() => { f.dep = v; }), 'Tous les départements'),
+      sel(f.dep, deps.map((d) => [d, d + ' · ' + (NOM_DEP[d] || 'Dép. ' + d)]), (v) => changer(() => { f.dep = v; }), 'Tous les départements'),
       sel(f.act, acts.map((a) => [a, a]), (v) => changer(() => { f.act = v; }), 'Toutes les activités'),
       h('label', { class: 'doux', style: 'font-size:13px;display:flex;gap:6px;align-items:center' }, h('input', { type: 'checkbox', checked: f.prio, onchange: (e) => changer(() => { f.prio = e.target.checked; }) }), 'les 30 en priorité'),
       h('label', { class: 'doux', style: 'font-size:13px;display:flex;gap:6px;align-items:center' }, h('input', { type: 'checkbox', checked: f.mail, onchange: (e) => changer(() => { f.mail = e.target.checked; }) }), 'avec e-mail'),
