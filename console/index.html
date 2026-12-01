@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+LDgklnNIyh+ireuGG6Bx2rrlpWlkRztoJ5AYcI9B6g='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7hB5a/B6PfNyR8+rIVxMf/pfxpKNdeXmJzTwP/t+1tw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -391,6 +391,9 @@
   .apercu-mail a { color: #1a5fb4; }
   .apercu-mail td, .apercu-mail th { border: 0 !important; background: none; font-size: inherit; }
   .apercu-mail tr:hover { background: none; }
+  .case-ligne { width: 16px; height: 16px; accent-color: var(--creme); cursor: pointer; vertical-align: middle; }
+  .ligne-cochee { background: color-mix(in srgb, var(--creme) 5%, transparent); }
+  .barre-groupe { position: sticky; top: 8px; z-index: 5; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; background: var(--panneau); border: 1px solid var(--ligne2); border-radius: 12px; box-shadow: 0 10px 30px var(--ombre); }
   .menu-flottant { position: fixed; z-index: 70; background: var(--panneau); border: 1px solid var(--ligne); border-radius: 10px; padding: 8px; min-width: 240px; box-shadow: 0 18px 40px var(--ombre); }
   .menu-flottant button { display: flex; align-items: center; gap: 9px; width: 100%; background: none; border: 0; color: var(--creme); padding: 8px 10px; border-radius: 7px; font-size: 13.5px; text-align: left; }
   .menu-flottant button:hover { background: var(--panneau2); }
@@ -1949,9 +1952,10 @@ function blocAttente(a, re) {
 const ETAPES_PROSPECT = { a_contacter: 'À contacter', envoye: 'Mail envoyé', relance: 'Relancé', appele: 'Appelé', interesse: 'Intéressé', invite: 'Invité à s’inscrire', inscrit: 'Inscrit', non: 'Non merci' };
 const COULEUR_ETAPE = { a_contacter: ['#F1F1F1', '#777'], envoye: ['#EEF2FF', '#3949AB'], relance: ['#EEF2FF', '#3949AB'], appele: ['#EEF2FF', '#3949AB'],
   interesse: ['#FFF0F5', '#C2185B'], invite: ['#FFF0F5', '#C2185B'], inscrit: ['#FFF4D6', '#8A6100'], valide: ['#FFF4D6', '#8A6100'], active: ['#E7F7EE', '#1B7A43'], non: ['#F1F1F1', '#999'] };
-function garderVue() { try { localStorage.setItem('console-partenaires-vue', JSON.stringify({ tri: filtreParcours.tri, par: filtreParcours.par })); } catch (e) {} }
+const selectionParcours = new Set();
+function garderVue() { try { localStorage.setItem('console-partenaires-vue', JSON.stringify({ tri: filtreParcours.tri, par: filtreParcours.par, premiere: filtreParcours.premiere })); } catch (e) {} }
 let filtreParcours = { etape: '', q: '', dep: '', act: '', prio: false, mail: true, tri: 'etape', par: 50 }, pageParcours = 0;
-try { const g = JSON.parse(localStorage.getItem('console-partenaires-vue') || '{}'); if (g.tri) filtreParcours.tri = g.tri; if (g.par) filtreParcours.par = g.par; } catch (e) {}
+try { const g = JSON.parse(localStorage.getItem('console-partenaires-vue') || '{}'); if (g.tri) filtreParcours.tri = g.tri; if (g.par) filtreParcours.par = g.par; if (g.premiere !== undefined) filtreParcours.premiere = g.premiere; } catch (e) {}
 const pastilleEtape = (cle, texte) => h('span', { style: `display:inline-block;font-size:12px;padding:4px 10px;border-radius:999px;font-weight:600;white-space:nowrap;background:${COULEUR_ETAPE[cle][0]};color:${COULEUR_ETAPE[cle][1]}` }, texte);
 const badgeFondateur = () => h('div', { style: 'margin:3px 0 2px' }, h('span', { style: 'display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:2px 7px;border-radius:6px;background:#F2B70F;color:#3a2a00' }, '★ FONDATEUR'));
 // Mail « place de fondateur » (ou « place de partenaire » une fois les 50 places prises) : même style que le mail d'accès.
@@ -2235,7 +2239,8 @@ async function blocParcours(att, re) {
   }
   // Tri (Greg, 1er déc. 2026) : par étape = fondateurs, autres inscrits, intéressés, relancés, mail envoyé, à contacter, non merci.
   const RANG_ETAPE = { interesse: 2, invite: 2, relance: 3, envoye: 4, appele: 4, a_contacter: 5, non: 6 };
-  const rangEtape = (l) => (l.type === 'inscrit' ? (l.x.rang <= 50 ? 0 : 1) : RANG_ETAPE[l.x.statut] ?? 7);
+  const rangBrut = (l) => (l.type === 'inscrit' ? (l.x.rang <= 50 ? 0 : 1) : RANG_ETAPE[l.x.statut] ?? 7);
+  const rangEtape = (l) => { const r = rangBrut(l); return f.premiere !== '' && f.premiere !== undefined && r === Number(f.premiere) ? -1 : r; };
   const dernierContact = (l) => Math.max(...[l.x.relance_le, l.x.contacte_le, l.x.invite_le, l.x.cree_le].filter(Boolean).map((d) => +new Date(d)), 0);
   const depDe = (l) => l.x.departement || String(l.x.code_postal || '').slice(0, 2);
   const alpha = (a, b) => String(a.x.nom || '').localeCompare(String(b.x.nom || ''), 'fr', { sensitivity: 'base' });
@@ -2266,6 +2271,9 @@ async function blocParcours(att, re) {
       title: 'Changer l’étape à la main', onchange: async (e) => { await maj(p, e.target.value); re(); } },
     Object.entries(ETAPES_PROSPECT).map(([k, l]) => h('option', { value: k, selected: k === p.statut }, l)));
   const noteProspect = (p) => petit(p.note ? 'note ✓' : 'note', async () => { const t = prompt('Note sur ' + nomCourt(p.nom), p.note || ''); if (t !== null) { await maj(p, null, t); re(); } });
+  // Cases à cocher (Greg, 1er déc. 2026) : envoyer le même mail à plusieurs entreprises d'un coup.
+  const caseLigne = (cle) => h('input', { type: 'checkbox', class: 'case-ligne', checked: selectionParcours.has(cle), 'aria-label': 'Sélectionner',
+    onchange: (e) => { if (e.target.checked) selectionParcours.add(cle); else selectionParcours.delete(cle); re(); } });
   // Ligne d'une entreprise : un seul bouton principal (la prochaine étape) + menu « ⋯ » pour le reste (Greg, 1er déc. 2026).
   const suiteMail = (p, avant) => async (t) => {
     if (t === 'premier') await maj(p, 'envoye');
@@ -2301,8 +2309,8 @@ async function blocParcours(att, re) {
     ]);
     const quand = s === 'invite' && p.invite_le ? 'Invité le ' + dateFr(p.invite_le)
       : p.contacte_le ? 'Mail le ' + dateFr(p.contacte_le) + (p.relance_le ? ' · relancé le ' + dateFr(p.relance_le) : '') : '';
-    return h('tr', {},
-      h('td', {}),
+    return h('tr', { class: selectionParcours.has('p' + p.id) ? 'ligne-cochee' : '' },
+      h('td', {}, caseLigne('p' + p.id)),
       h('td', {}, h('b', {}, nomCourt(p.nom)), p.priorite ? h('span', { class: 'tag-prio' }, 'PRIORITÉ') : '',
         h('div', { class: 'doux', style: 'font-size:12px' }, p.activite, ' · ', p.commune, ' (', p.departement, ')', p.site ? [' · ', h('a', { href: p.site, target: '_blank', rel: 'noopener', style: 'color:var(--doux)' }, 'site')] : ''),
         p.note ? h('div', { class: 'doux', style: 'font-size:11.5px;max-width:320px;margin-top:2px' }, '✎ ', p.note) : ''),
@@ -2318,7 +2326,7 @@ async function blocParcours(att, re) {
       ['menu', x.note ? 'Modifier la note' : 'Ajouter une note', async () => { const t = prompt('Note sur ' + x.nom, x.note || ''); if (t !== null) { await rpc('console_pro_attente_maj', { p_id: x.id, p_note: t }); x.note = t; re(); } }],
     ]);
     return h('tr', { style: fond ? 'background:linear-gradient(90deg,rgba(242,183,15,.13),transparent 75%);box-shadow:inset 4px 0 0 #F2B70F' : '' },
-      h('td', { style: `font-family:'Space Mono',monospace;font-weight:700;padding-left:14px;${fond ? 'color:#9A6B00' : ''}` }, String(x.rang)),
+      h('td', { style: `font-family:'Space Mono',monospace;font-weight:700;padding-left:14px;white-space:nowrap;${fond ? 'color:#9A6B00' : ''}` }, caseLigne('i' + x.id), ' ', String(x.rang)),
       h('td', {}, h('b', {}, x.nom), fond ? badgeFondateur() : '',
         h('div', { class: 'doux', style: 'font-size:12px' }, x.activite || '—', ' · ', x.commune || '?', x.code_postal ? ` (${x.code_postal.slice(0, 2)})` : '', x.depuis_prospection ? ' · via la prospection' : '', x.site ? [' · ', h('a', { href: x.site, target: '_blank', rel: 'noopener', style: 'color:var(--doux)' }, 'site')] : ''),
         h('div', { class: 'doux', style: 'font-size:11.5px' }, 'Inscrit le ', dateFr(x.cree_le), x.siret ? ' · SIRET ' + x.siret : ' · sans SIRET'),
@@ -2327,6 +2335,61 @@ async function blocParcours(att, re) {
       h('td', {}, pastilleEtape(e, e === 'active' ? 'Espace activé' : e === 'valide' ? 'Validé' : 'Inscrit')),
       h('td', {}, h('div', { class: 'actions-ligne' }, boutonAcces(x, x.rang, re), plus)));
   };
+  const cleLigne = (l) => (l.type === 'inscrit' ? 'i' : 'p') + l.x.id;
+  const parCle = new Map(lignes.map((l) => [cleLigne(l), l]));
+  for (const k of [...selectionParcours]) if (!parCle.has(k)) selectionParcours.delete(k); // cochées mais plus dans la liste filtrée
+  const choisies = [...selectionParcours].map((k) => parCle.get(k)).filter(Boolean);
+  const MAILS_GROUPE = [['premier', 'Premier mail'], ['relance', 'Relance'], ['inscription', 'Va t’inscrire'], ['merci', 'Merci pour l’inscription']];
+  const mailPour = (l, type) => (type === 'premier' ? mailProspect(l.x, false) : type === 'relance' ? mailRelance(l.x) : type === 'inscription' ? mailFondateur(l.x, restePlaces > 0) : mailMerci(l.x, l.x.rang));
+  const apresGroupe = async (l, type) => {
+    if (l.type === 'inscrit') { if (type === 'merci' && l.x.statut === 'nouveau') await rpc('console_pro_attente_maj', { p_id: l.x.id, p_statut: 'contacte' }); return; }
+    const st = type === 'premier' ? 'envoye' : type === 'relance' ? (l.x.statut === 'a_contacter' ? 'envoye' : 'relance') : type === 'inscription' ? 'invite' : null;
+    if (st) await maj(l.x, st);
+  };
+  const barreGroupe = choisies.length ? h('div', { class: 'barre-groupe' },
+    h('b', {}, `${nombre(choisies.length)} sélectionnée${choisies.length > 1 ? 's' : ''}`),
+    h('span', { class: 'doux', style: 'font-size:13px' }, 'Envoyer à toutes :'),
+    MAILS_GROUPE.map(([t, l]) => h('button', { class: 'btn-contour mini', onclick: () => envoiGroupe(choisies, t, l) }, l)),
+    h('span', { style: 'flex:1' }),
+    h('button', { class: 'btn-lien', style: 'font-size:13px', onclick: () => { selectionParcours.clear(); re(); } }, 'Tout décocher')) : '';
+  function envoiGroupe(liste, type, libelle) {
+    const avecAdr = liste.filter((l) => (l.type === 'inscrit' ? l.x.email : adresseProspect(l.x)));
+    const sans = liste.length - avecAdr.length;
+    const jour = new Date().toDateString();
+    const dejaAujourdhui = tous.filter((x) => (x.contacte_le && new Date(x.contacte_le).toDateString() === jour) || (x.relance_le && new Date(x.relance_le).toDateString() === jour)).length;
+    const etat = h('div', { class: 'doux', style: 'font-size:13px;min-height:18px' });
+    const barre = h('div', { style: 'height:6px;border-radius:3px;background:var(--ligne);overflow:hidden' }, h('div', { style: 'height:100%;width:0;background:var(--vert);transition:width .3s' }));
+    const erreurs = h('div', { style: 'font-size:12.5px;color:var(--rouge);max-height:140px;overflow:auto' });
+    let stop = false, enCours = false;
+    const go = h('button', { class: 'btn', onclick: async () => {
+      if (enCours) { stop = true; go.textContent = 'Arrêt…'; return; }
+      enCours = true; go.textContent = 'Arrêter'; let ok = 0;
+      for (let i = 0; i < avecAdr.length && !stop; i++) {
+        const l = avecAdr[i], m = mailPour(l, type);
+        const a = l.type === 'inscrit' ? l.x.email : m.a;
+        etat.textContent = `Envoi ${i + 1} / ${avecAdr.length} · ${nomCourt(l.x.nom)}…`;
+        try { await envoyerMailDirect({ ...m, a }); ok++; await apresGroupe(l, type).catch(() => {}); selectionParcours.delete(cleLigne(l)); }
+        catch (e) { erreurs.append(h('div', {}, nomCourt(l.x.nom), ' : ', String(e.message || e))); if (/mot de passe|PROSPECTION_SMTP_PASS|Réservé/.test(String(e.message))) break; }
+        barre.firstChild.style.width = Math.round(((i + 1) / avecAdr.length) * 100) + '%';
+        if (i < avecAdr.length - 1 && !stop) await new Promise((r) => setTimeout(r, 4000)); // un mail toutes les 4 s : plus naturel pour les filtres anti-spam
+      }
+      enCours = false;
+      etat.textContent = `${ok} mail${ok > 1 ? 's' : ''} envoyé${ok > 1 ? 's' : ''}${stop ? ' (arrêté)' : ''} ✓`;
+      go.textContent = 'Fermer'; go.onclick = () => { fermer(); re(); };
+    } }, `Envoyer ${avecAdr.length} mail${avecAdr.length > 1 ? 's' : ''}`);
+    const voile = h('div', { class: 'voile', onclick: (e) => { if (e.target === voile && !enCours) fermer(); } },
+      h('div', { class: 'fenetre', style: 'max-width:560px;display:flex;flex-direction:column;gap:12px' },
+        h('div', { class: 'haut-fenetre' }, h('h1', { class: 'titre', style: 'margin:0;font-size:20px' }, libelle, ' · ', nombre(avecAdr.length), avecAdr.length > 1 ? ' entreprises' : ' entreprise'),
+          h('button', { class: 'btn-contour', onclick: () => { if (!enCours) { fermer(); re(); } } }, 'Fermer')),
+        h('div', { style: 'max-height:200px;overflow:auto;border:1px solid var(--ligne);border-radius:10px;padding:6px 10px;font-size:13px' },
+          avecAdr.map((l) => h('div', { style: 'display:flex;justify-content:space-between;gap:10px;padding:3px 0' }, h('span', {}, nomCourt(l.x.nom)), h('span', { class: 'doux' }, l.type === 'inscrit' ? l.x.email : adresseProspect(l.x))))),
+        sans ? h('div', { class: 'doux', style: 'font-size:12.5px' }, `${sans} sans adresse e-mail : ignorée${sans > 1 ? 's' : ''}.`) : '',
+        dejaAujourdhui + avecAdr.length > 40 ? h('div', { style: 'color:var(--jaune);font-size:12.5px' }, `Avec les ${dejaAujourdhui} déjà partis aujourd’hui, ça fait plus de 40 : risque de finir en indésirables. Mieux vaut en garder pour demain.`) : '',
+        h('div', { class: 'doux', style: 'font-size:12.5px' }, 'Un mail toutes les 4 secondes, depuis contact@tikette.fr, avec ta signature. L’étape de chaque entreprise se met à jour.'),
+        barre, h('div', { style: 'display:flex;gap:12px;align-items:center' }, go, etat), erreurs));
+    function fermer() { voile.remove(); }
+    document.body.append(voile);
+  }
   const deps = [...new Set(tous.filter((p) => dansSection(p, f.region)).map((p) => p.departement))].filter(Boolean).sort(), acts = [...new Set([...tous, ...inscrits].map((p) => p.activite))].filter(Boolean).sort();
   const sel = (valeur, options, change, tout) => h('select', { class: 'champ', style: 'width:auto;padding:7px 10px;font-size:13px', onchange: (e) => change(e.target.value) },
     h('option', { value: '' }, tout), options.map(([v, l]) => h('option', { value: v, selected: v === valeur }, l)));
@@ -2370,6 +2433,10 @@ async function blocParcours(att, re) {
         h('select', { class: 'champ', style: 'width:auto;padding:7px 10px;font-size:13px', onchange: (e) => changer(() => { f.tri = e.target.value; garderVue(); }) },
           [['etape', 'Par étape'], ['az', 'Nom A → Z'], ['za', 'Nom Z → A'], ['recent', 'Dernier contact (récent)'], ['ancien', 'Dernier contact (ancien)'], ['ville', 'Ville'], ['dep', 'Département'], ['activite', 'Activité']]
             .map(([v, l]) => h('option', { value: v, selected: v === f.tri }, l)))),
+      f.tri === 'etape' ? h('label', { class: 'doux', style: 'font-size:13px;display:flex;gap:6px;align-items:center' }, 'En premier',
+        h('select', { class: 'champ', style: 'width:auto;padding:7px 10px;font-size:13px', onchange: (e) => changer(() => { f.premiere = e.target.value; garderVue(); }) },
+          [['', 'Ordre normal'], ['0', 'Fondateurs'], ['1', 'Autres inscrits'], ['2', 'Intéressés'], ['3', 'Relancés'], ['4', 'Mail envoyé'], ['5', 'À contacter'], ['6', 'Non merci']]
+            .map(([v, l]) => h('option', { value: v, selected: String(f.premiere ?? '') === v }, l)))) : '',
       h('label', { class: 'doux', style: 'font-size:13px;display:flex;gap:6px;align-items:center' }, 'Afficher',
         h('select', { class: 'champ', style: 'width:auto;padding:7px 10px;font-size:13px', onchange: (e) => changer(() => { f.par = Number(e.target.value); garderVue(); }) },
           [50, 100, 500, 1000].map((n) => h('option', { value: n, selected: n === PAR }, String(n))))),
@@ -2377,8 +2444,10 @@ async function blocParcours(att, re) {
       aEnvoyer.length ? h('button', { class: 'btn', style: 'padding:8px 14px;font-size:13px', title: 'Suit les filtres choisis (département, activité, priorité, recherche)',
         onclick: () => ouvrirFileEnvoi('premier', aEnvoyer, re) }, `⚡ Envoyer à la suite (${nombre(aEnvoyer.length)})`) : '',
       aRelancerListe.length ? h('button', { class: 'btn-contour', style: 'padding:8px 14px;font-size:13px', onclick: () => ouvrirFileEnvoi('relance', aRelancerListe, re) }, `Relancer à la suite (${nombre(aRelancerListe.length)})`) : ''),
+    barreGroupe,
     h('div', { class: 'panneau tableau' }, h('table', {},
-      h('thead', {}, h('tr', {}, h('th', {}, 'N°'), h('th', {}, `ENTREPRISE (${nombre(lignes.length)})`), h('th', {}, 'CONTACT'), h('th', {}, 'ÉTAPE'), h('th', {}, 'PROCHAIN MAIL'))),
+      h('thead', {}, h('tr', {}, h('th', { style: 'white-space:nowrap' }, h('input', { type: 'checkbox', class: 'case-ligne', title: 'Tout cocher sur cette page', checked: morceau.length > 0 && morceau.every((l) => selectionParcours.has(cleLigne(l))),
+        onchange: (e) => { morceau.forEach((l) => (e.target.checked ? selectionParcours.add(cleLigne(l)) : selectionParcours.delete(cleLigne(l)))); re(); } }), ' N°'), h('th', {}, `ENTREPRISE (${nombre(lignes.length)})`), h('th', {}, 'CONTACT'), h('th', {}, 'ÉTAPE'), h('th', {}, 'PROCHAIN MAIL'))),
       h('tbody', {}, morceau.length ? morceau.map((l) => (l.type === 'inscrit' ? ligneInscrit(l.x) : ligneProspect(l.x)))
         : h('tr', {}, h('td', { colspan: 5, class: 'doux', style: 'text-align:center;padding:24px' }, 'Personne à cette étape.'))))),
     pages > 1 ? h('div', { style: 'display:flex;gap:10px;align-items:center;justify-content:center;margin-top:12px' },
