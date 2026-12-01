@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IYfGhwt6nTWTb9viS7x0+oXfW9Mhle9EkgAteKtl3zk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-F1atQXU0SZFrRtMx7XqSA7ynfZbLmrkMPEAdngjT8MU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -2283,7 +2283,7 @@ async function blocParcours(att, re) {
     pages > 1 ? h('div', { style: 'display:flex;gap:10px;align-items:center;justify-content:center;margin-top:12px' },
       h('button', { class: 'btn-contour', disabled: pageParcours === 0, onclick: () => { pageParcours--; re(); } }, '‹'), h('span', { class: 'doux' }, `${pageParcours + 1} / ${pages}`),
       h('button', { class: 'btn-contour', disabled: pageParcours >= pages - 1, onclick: () => { pageParcours++; re(); } }, '›')) : '',
-    h('p', { class: 'note-bas' }, 'Le bouton de chaque ligne ouvre le bon mail pour l’étape : vous le relisez, puis « Envoyer » le fait partir de contact@tikette.fr (les réponses arrivent dans cette boîte) et l’étape se met à jour. Le menu ⋯ propose les autres mails, le brouillon Outlook, « Il est intéressé », « Non merci » et la note. Les 50 premiers inscrits sont fondateurs. Environ 40 mails par jour au plus, relance 5 jours après.''));
+    h('p', { class: 'note-bas' }, 'Le bouton de chaque ligne ouvre le bon mail pour l’étape : vous le relisez, puis « Envoyer » le fait partir de contact@tikette.fr (les réponses arrivent dans cette boîte) et l’étape se met à jour. Le menu ⋯ propose les autres mails, le brouillon Outlook, « Il est intéressé », « Non merci » et la note. Les 50 premiers inscrits sont fondateurs. Environ 40 mails par jour au plus, relance 5 jours après.'));
 }
 async function pageEspacePro() {
   const g = generation;
