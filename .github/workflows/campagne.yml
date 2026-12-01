@@ -1,0 +1,65 @@
+# Préparation d'une campagne de mails (prospection Tikette) : se lance quand outils/campagne/demande.txt change, ≈ 3 min.
+# 1. vérifie que les domaines des adresses déjà dans la console reçoivent du courrier (MX) ;
+# 2. cherche les e-mails sur les sites des prospects qui n'en ont pas ;
+# 3. fabrique la liste des entreprises d'activités des départements demandés (DATAtourisme + sites).
+# Les résultats sont chiffrés avec outils/campagne/cle-publique.pem (seul le studio a la clé privée) et posés
+# sur la branche temporaire « tmp-campagne », effacée après lecture. Rien d'autre n'est publié.
+name: Campagne de mails
+on:
+  push:
+    branches: [main]
+    paths: ['outils/campagne/demande.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  campagne:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q dnspython
+      - name: Fichiers DATAtourisme
+        run: |
+          curl -sSL --fail --retry 3 -o /tmp/place.csv "https://www.data.gouv.fr/api/1/datasets/r/cf247ad9-5bcd-4c8a-8f4d-f49f0803bca1"
+          curl -sSL --fail --retry 3 -o /tmp/product.csv "https://www.data.gouv.fr/api/1/datasets/r/0254ad40-3d26-472e-a628-bd9233f22ee0"
+      - name: Nouvelle région
+        run: |
+          DEPS=$(grep -m1 '^departements=' outils/campagne/demande.txt | cut -d= -f2)
+          python3 outils/prospects.py /tmp/region.csv "$DEPS" /tmp/place.csv /tmp/product.csv
+          python3 outils/contacts_sites.py /tmp/region.csv /tmp/region-complet.csv > /tmp/log.txt; head -1 /tmp/log.txt
+      - name: E-mails des sites sans adresse
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures as cf, csv, sys
+          sys.path.insert(0, 'outils')
+          from contacts_sites import trouver
+          sites = [s.strip() for s in open('outils/campagne/sites.txt', encoding='utf-8') if s.strip()]
+          with cf.ThreadPoolExecutor(32) as ex:
+              res = list(ex.map(trouver, sites))
+          with open('/tmp/sites.csv', 'w', encoding='utf-8', newline='') as f:
+              w = csv.writer(f, delimiter=';'); w.writerow(['site', 'email', 'telephone'])
+              for s, (m, t) in zip(sites, res): w.writerow([s, m, t])
+          print(sum(1 for m, t in res if m), 'e-mails trouvés sur', len(sites), 'sites')
+          PY
+      - name: Domaines (MX)
+        run: |
+          python3 - <<'PY'
+          import csv, re
+          doms = {l.strip().lower() for l in open('outils/campagne/domaines.txt', encoding='utf-8') if l.strip()}
+          for fic, col in (('/tmp/region-complet.csv', 'E-mail'), ('/tmp/sites.csv', 'email')):
+              with open(fic, encoding='utf-8-sig') as f:
+                  for l in csv.DictReader(f, delimiter=';'):
+                      for m in re.findall(r'@([\w.-]+\.[a-z]{2,})', (l.get(col) or '').lower()): doms.add(m)
+          open('/tmp/doms.txt', 'w').write('\n'.join(sorted(doms)))
+          PY
+          python3 outils/verifier_mx.py /tmp/doms.txt /tmp/mx.csv
+      - name: Chiffrer et déposer
+        run: |
+          mkdir /tmp/sortie && cd /tmp && tar czf /tmp/res.tgz region-complet.csv sites.csv mx.csv
+          openssl rand -hex 32 > /tmp/k
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/res.tgz -out /tmp/sortie/res.enc -pass file:/tmp/k
+          openssl pkeyutl -encrypt -pubin -inkey $GITHUB_WORKSPACE/outils/campagne/cle-publique.pem -in /tmp/k -out /tmp/sortie/k.enc
+          rm -f /tmp/k /tmp/res.tgz
+          cd /tmp/sortie && git init -q -b tmp-campagne && git add . && git -c user.name=robot -c user.email=robot@tikette.fr commit -qm "Campagne chiffrée (temporaire) [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-campagne
