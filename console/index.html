@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y6RAWP0OmUYYKcAE04HYnGAZCj4CWTUMRPacEEk5Luc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IYfGhwt6nTWTb9viS7x0+oXfW9Mhle9EkgAteKtl3zk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -375,6 +375,18 @@
   .outil kbd { font: 10.5px var(--mono); color: var(--pale); }
   .outil.p { background: var(--creme); color: var(--fond); font-weight: 600; }
   .moi-rond { width: 30px; height: 30px; border-radius: 50%; background: var(--creme); color: var(--fond); display: grid; place-items: center; font: 700 11px var(--mono); border: 0; }
+  .cell-adr { font-size: 12.5px; max-width: 260px; }
+  .cell-adr .adr { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .cell-adr .adr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .cell-adr .tel { font-size: 12px; margin-top: 2px; font-family: 'Space Mono', monospace; }
+  .copie { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: none; color: var(--doux); cursor: pointer; opacity: .55; }
+  tr:hover .copie, .copie:focus-visible { opacity: 1; }
+  .copie:hover { background: var(--panneau2); color: var(--creme); }
+  .copie.fait { opacity: 1; color: var(--vert); }
+  .actions-ligne { display: flex; align-items: center; gap: 8px; justify-content: flex-end; white-space: nowrap; }
+  .btn-plus { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--ligne); background: none; color: var(--creme); font-size: 16px; line-height: 1; cursor: pointer; }
+  .btn-plus:hover { background: var(--panneau2); }
+  .tag-prio { color: var(--rouge); font-size: 10.5px; margin-left: 6px; font-weight: 700; letter-spacing: .3px; }
   .menu-flottant { position: fixed; z-index: 70; background: var(--panneau); border: 1px solid var(--ligne); border-radius: 10px; padding: 8px; min-width: 240px; box-shadow: 0 18px 40px var(--ombre); }
   .menu-flottant button { display: flex; align-items: center; gap: 9px; width: 100%; background: none; border: 0; color: var(--creme); padding: 8px 10px; border-radius: 7px; font-size: 13.5px; text-align: left; }
   .menu-flottant button:hover { background: var(--panneau2); }
@@ -1954,18 +1966,20 @@ function mailFondateur(p, fondateur) {
   const a = adresseProspect(p);
   return { a, objet, corps, html, mailto: `mailto:${encodeURIComponent(a)}?subject=${encodeURIComponent(objet)}` };
 }
-// Petit bouton « copier » à côté d'une adresse (demande de Greg, 1er déc. 2026).
+// Petite icône « copier » à côté d'une adresse (demande de Greg, 1er déc. 2026).
 function boutonCopier(texte) {
-  const b = h('button', { class: 'btn-lien', title: 'Copier l’adresse', 'aria-label': 'Copier l’adresse', style: 'margin-left:6px;font-size:12px;text-decoration:none', onclick: async (e) => {
+  const icone = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  const coche = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  const b = h('button', { class: 'copie', title: 'Copier l’adresse', 'aria-label': 'Copier l’adresse', onclick: async (e) => {
     e.stopPropagation();
     let ok = false;
     try { await navigator.clipboard.writeText(texte); ok = true; } catch (err) {
       const t = h('textarea', { style: 'position:fixed;left:-9999px' }); t.value = texte; document.body.append(t); t.select();
       try { ok = document.execCommand('copy'); } catch (e2) {} t.remove();
     }
-    b.textContent = ok ? '✓ copié' : 'copie impossible';
-    setTimeout(() => { b.textContent = '⧉ copier'; }, 1500);
-  } }, '⧉ copier');
+    if (ok) { b.innerHTML = coche; b.classList.add('fait'); setTimeout(() => { b.innerHTML = icone; b.classList.remove('fait'); }, 1400); }
+  } });
+  b.innerHTML = icone;
   return b;
 }
 // Mail « merci pour votre inscription » (liste d'attente de tikette.fr/pro), même style que le mail « place de fondateur ».
@@ -2005,9 +2019,9 @@ async function envoyerMailDirect(m) {
 }
 // Fenêtre « Envoyer un mail » d'une ligne de Partenaires : 3 mails au choix, aperçu, envoi direct.
 // apres(type) met l'étape à jour une fois le mail parti.
-function fenetreMail(x, { rang, restePlaces, defaut, apres }) {
-  const CHOIX = [['merci', 'Merci pour l’inscription'], ['relance', 'Relance'], ['inscription', 'Va t’inscrire']];
-  const fabrique = { merci: () => mailMerci(x, rang), relance: () => mailRelance(x), inscription: () => mailFondateur(x, restePlaces > 0) };
+function fenetreMail(x, { rang, restePlaces, defaut, apres, premier }) {
+  const CHOIX = [premier && ['premier', 'Premier mail'], ['relance', 'Relance'], ['inscription', 'Va t’inscrire'], ['merci', 'Merci pour l’inscription']].filter(Boolean);
+  const fabrique = { premier: () => mailProspect(x, false), merci: () => mailMerci(x, rang), relance: () => mailRelance(x), inscription: () => mailFondateur(x, restePlaces > 0) };
   let type = defaut || 'relance', m = fabrique[type]();
   const champ = h('input', { class: 'champ', style: 'flex:1;min-width:0', value: m.a || '', placeholder: 'adresse@exemple.fr' });
   const objet = h('div', { style: 'font-size:13px;margin:10px 0 6px' });
@@ -2159,56 +2173,66 @@ async function blocParcours(att, re) {
       title: 'Changer l’étape à la main', onchange: async (e) => { await maj(p, e.target.value); re(); } },
     Object.entries(ETAPES_PROSPECT).map(([k, l]) => h('option', { value: k, selected: k === p.statut }, l)));
   const noteProspect = (p) => petit(p.note ? 'note ✓' : 'note', async () => { const t = prompt('Note sur ' + nomCourt(p.nom), p.note || ''); if (t !== null) { await maj(p, null, t); re(); } });
+  // Ligne d'une entreprise : un seul bouton principal (la prochaine étape) + menu « ⋯ » pour le reste (Greg, 1er déc. 2026).
+  const suiteMail = (p, avant) => async (t) => {
+    if (t === 'premier') await maj(p, 'envoye');
+    else if (t === 'relance') await maj(p, avant === 'a_contacter' ? 'envoye' : 'relance');
+    else if (t === 'inscription') await maj(p, 'invite');
+    re();
+  };
+  const celluleAdresse = (adr, tel, vide) => h('td', { class: 'cell-adr' },
+    adr ? h('div', { class: 'adr' }, h('span', { title: adr }, adr), boutonCopier(adr)) : h('span', { class: 'doux' }, vide || '—'),
+    tel ? h('div', { class: 'doux tel' }, tel) : '');
+  const boutonPlus = (items) => {
+    const b = h('button', { class: 'btn-plus', title: 'Plus d’actions', 'aria-label': 'Plus d’actions', onclick: (e) => { e.stopPropagation(); menuFlottant(b, items.filter(Boolean).map(([icone, texte, action]) =>
+      h('button', { onclick: () => { document.querySelector('.menu-flottant')?.remove(); action(); } }, ic(icone), texte))); } }, '⋯');
+    return b;
+  };
   const ligneProspect = (p) => {
     const adr = adresseProspect(p), s = p.statut;
-    let actions = [];
-    if (!adr) actions = [h('span', { class: 'doux', style: 'font-size:12px' }, p.email ? 'adresse à vérifier' : 'pas d’e-mail')];
-    else if (s === 'a_contacter') {
-      const m = mailProspect(p, false);
-      actions = [h('button', { class: 'btn mini', onclick: (e) => copierPuis(e.currentTarget, m, () => maj(p, 'envoye')) }, 'Premier mail (selfie)'),
-        petit('brouillon', () => { telechargerBrouillon(m, nomCourt(p.nom)); maj(p, 'envoye').then(re); }, 'Télécharge le mail à ouvrir avec Outlook')];
-    } else if (['envoye', 'relance', 'appele'].includes(s)) {
-      const m = mailProspect(p, true);
-      actions = [h('button', { class: s === 'envoye' && aRelancer(p) ? 'btn mini' : 'btn-contour mini', onclick: (e) => copierPuis(e.currentTarget, m, () => maj(p, 'relance')) }, s === 'envoye' ? 'Relancer' : 'Relancer encore'),
-        petit('→ Intéressé', async () => { await maj(p, 'interesse'); re(); }, 'Il a répondu oui : il passe à l’étape « Intéressé »'),
-        petit('→ Non merci', async () => { await maj(p, 'non'); re(); })];
-    } else if (s === 'interesse' || s === 'invite') {
-      const m = mailFondateur(p, restePlaces > 0);
-      actions = [h('button', { class: s === 'interesse' ? 'btn mini' : 'btn-contour mini', onclick: (e) => copierPuis(e.currentTarget, m, () => maj(p, 'invite')) },
-          s === 'interesse' ? (restePlaces > 0 ? 'Mail « place de fondateur »' : 'Mail « place de partenaire »') : 'Renvoyer le mail'),
-        petit('brouillon', () => { telechargerBrouillon(m, nomCourt(p.nom)); maj(p, 'invite').then(re); }),
-        petit('→ Non merci', async () => { await maj(p, 'non'); re(); })];
-    }
-    const quand = s === 'invite' && p.invite_le ? 'Mail fondateur le ' + dateFr(p.invite_le)
+    const ETAPE_BOUTON = {
+      a_contacter: ['Premier mail', 'premier', true], envoye: ['Relancer', 'relance', aRelancer(p)], relance: ['Relancer encore', 'relance', false], appele: ['Relancer', 'relance', false],
+      interesse: ['Inviter à s’inscrire', 'inscription', true], invite: ['Renvoyer l’invitation', 'inscription', false],
+    };
+    const [libelle, defaut, plein] = ETAPE_BOUTON[s] || [];
+    const ouvrir = (d) => fenetreMail(p, { restePlaces, defaut: d, premier: true, apres: suiteMail(p, s) });
+    const principal = !adr ? h('span', { class: 'doux', style: 'font-size:12.5px' }, p.email ? 'Adresse à vérifier' : 'Pas d’e-mail')
+      : libelle ? h('button', { class: plein ? 'btn mini' : 'btn-contour mini', onclick: () => ouvrir(defaut) }, libelle) : '';
+    const brouillon = adr && defaut ? () => { const m = defaut === 'premier' ? mailProspect(p, false) : defaut === 'relance' ? mailRelance(p) : mailFondateur(p, restePlaces > 0); telechargerBrouillon(m, nomCourt(p.nom)); suiteMail(p, s)(defaut); } : null;
+    const plus = boutonPlus([
+      adr && ['bulle', 'Choisir un autre mail…', () => ouvrir(defaut || 'relance')],
+      brouillon && ['recu', 'Télécharger le brouillon Outlook', brouillon],
+      ['envoye', 'relance', 'appele'].includes(s) && ['coche', 'Il est intéressé', async () => { await maj(p, 'interesse'); re(); }],
+      s !== 'non' && ['sortie', 'Non merci (ne plus écrire)', async () => { await maj(p, 'non'); re(); }],
+      ['menu', p.note ? 'Modifier la note' : 'Ajouter une note', async () => { const t = prompt('Note sur ' + nomCourt(p.nom), p.note || ''); if (t !== null) { await maj(p, null, t); re(); } }],
+    ]);
+    const quand = s === 'invite' && p.invite_le ? 'Invité le ' + dateFr(p.invite_le)
       : p.contacte_le ? 'Mail le ' + dateFr(p.contacte_le) + (p.relance_le ? ' · relancé le ' + dateFr(p.relance_le) : '') : '';
     return h('tr', {},
       h('td', {}),
-      h('td', {}, h('b', {}, nomCourt(p.nom)), p.priorite ? h('span', { style: 'color:var(--rouge);font-size:10.5px;margin-left:6px;font-weight:700' }, 'PRIORITÉ') : '',
+      h('td', {}, h('b', {}, nomCourt(p.nom)), p.priorite ? h('span', { class: 'tag-prio' }, 'PRIORITÉ') : '',
         h('div', { class: 'doux', style: 'font-size:12px' }, p.activite, ' · ', p.commune, ' (', p.departement, ')', p.site ? [' · ', h('a', { href: p.site, target: '_blank', rel: 'noopener', style: 'color:var(--doux)' }, 'site')] : ''),
-        p.note ? h('div', { class: 'doux', style: 'font-size:11.5px;max-width:320px' }, p.note) : ''),
-      h('td', { style: 'font-size:12.5px' }, adr ? [adr, boutonCopier(adr)] : h('span', { class: 'doux' }, '—'), h('div', { class: 'doux', style: 'font-size:12px' }, String(p.telephone || '').split(' / ')[0])),
-      h('td', {}, choixEtape(p), quand ? h('div', { class: 'doux', style: 'font-size:11.5px;margin-top:3px' }, quand) : '', aRelancer(p) ? h('div', { style: 'color:var(--jaune);font-size:11.5px' }, 'À relancer') : ''),
-      h('td', { style: 'white-space:nowrap' }, actions, adr ? petit('✉ Mail', () => fenetreMail(p, { restePlaces,
-          defaut: ['interesse', 'invite'].includes(s) ? 'inscription' : 'relance',
-          apres: async (t) => { if (t === 'relance' && s !== 'a_contacter') await maj(p, 'relance'); else if (t === 'relance') await maj(p, 'envoye'); else if (t === 'inscription') await maj(p, 'invite'); re(); } }), 'Choisir un mail et l’envoyer directement') : '', noteProspect(p)));
+        p.note ? h('div', { class: 'doux', style: 'font-size:11.5px;max-width:320px;margin-top:2px' }, '✎ ', p.note) : ''),
+      celluleAdresse(adr, String(p.telephone || '').split(' / ')[0], p.email ? 'Adresse à vérifier' : ''),
+      h('td', {}, choixEtape(p), quand ? h('div', { class: 'doux', style: 'font-size:11.5px;margin-top:3px' }, quand) : '', s === 'envoye' && aRelancer(p) ? h('div', { style: 'color:var(--jaune);font-size:11.5px' }, 'À relancer') : ''),
+      h('td', {}, h('div', { class: 'actions-ligne' }, principal, plus)));
   };
   const ligneInscrit = (x) => {
     const fond = x.rang <= 50, e = etapeInscrit(x);
+    const plus = boutonPlus([
+      ['bulle', 'Envoyer un mail…', () => fenetreMail(x, { rang: x.rang, restePlaces, defaut: 'merci',
+        apres: async (t) => { if (t === 'merci' && x.statut === 'nouveau') await rpc('console_pro_attente_maj', { p_id: x.id, p_statut: 'contacte' }); re(); } })],
+      ['menu', x.note ? 'Modifier la note' : 'Ajouter une note', async () => { const t = prompt('Note sur ' + x.nom, x.note || ''); if (t !== null) { await rpc('console_pro_attente_maj', { p_id: x.id, p_note: t }); x.note = t; re(); } }],
+    ]);
     return h('tr', { style: fond ? 'background:linear-gradient(90deg,rgba(242,183,15,.13),transparent 75%);box-shadow:inset 4px 0 0 #F2B70F' : '' },
       h('td', { style: `font-family:'Space Mono',monospace;font-weight:700;padding-left:14px;${fond ? 'color:#9A6B00' : ''}` }, String(x.rang)),
       h('td', {}, h('b', {}, x.nom), fond ? badgeFondateur() : '',
-        h('div', { class: 'doux', style: 'font-size:12px' }, x.activite || '—', ' · ', x.commune || '?', x.code_postal ? ` (${x.code_postal.slice(0, 2)})` : '', x.depuis_prospection ? ' · via la prospection' : ''),
-        h('div', { class: 'doux', style: 'font-size:11.5px' }, 'Inscrit le ', dateFr(x.cree_le), x.siret ? ' · SIRET ' + x.siret : ' · sans SIRET', x.tentatives > 1 ? ` · ${x.tentatives} envois` : '')),
-      h('td', { style: 'font-size:12.5px' }, h('a', { href: 'mailto:' + x.email, style: 'color:inherit' }, x.email), boutonCopier(x.email), h('div', { class: 'doux', style: 'font-size:12px' }, x.telephone || ''),
-        x.site ? h('a', { href: x.site, target: '_blank', rel: 'noopener', class: 'doux', style: 'font-size:12px' }, 'site') : ''),
+        h('div', { class: 'doux', style: 'font-size:12px' }, x.activite || '—', ' · ', x.commune || '?', x.code_postal ? ` (${x.code_postal.slice(0, 2)})` : '', x.depuis_prospection ? ' · via la prospection' : '', x.site ? [' · ', h('a', { href: x.site, target: '_blank', rel: 'noopener', style: 'color:var(--doux)' }, 'site')] : ''),
+        h('div', { class: 'doux', style: 'font-size:11.5px' }, 'Inscrit le ', dateFr(x.cree_le), x.siret ? ' · SIRET ' + x.siret : ' · sans SIRET'),
+        x.note ? h('div', { class: 'doux', style: 'font-size:11.5px;max-width:320px;margin-top:2px' }, '✎ ', x.note) : ''),
+      celluleAdresse(x.email, x.telephone || ''),
       h('td', {}, pastilleEtape(e, e === 'active' ? 'Espace activé' : e === 'valide' ? 'Validé' : 'Inscrit')),
-      h('td', {}, boutonAcces(x, x.rang, re),
-        h('button', { class: 'btn-lien', style: 'font-size:12px;display:block;margin-top:4px', onclick: () => fenetreMail(x, { rang: x.rang, restePlaces, defaut: 'merci',
-          apres: async (t) => { if (t === 'merci' && x.statut === 'nouveau') await rpc('console_pro_attente_maj', { p_id: x.id, p_statut: 'contacte' }); re(); } }) }, '✉ Envoyer un mail'),
-        x.statut === 'nouveau' && !x.acces_le ? h('a', { class: 'btn-lien', style: 'font-size:12px;display:inline-block;margin-top:4px', href: mailAttente(x, x.rang),
-          onclick: async () => { await rpc('console_pro_attente_maj', { p_id: x.id, p_statut: 'contacte' }).catch(() => {}); setTimeout(re, 800); } }, 'mail de bienvenue') : '',
-        h('input', { class: 'champ', style: 'display:block;margin-top:6px;padding:4px 8px;font-size:12px;max-width:220px', value: x.note || '', placeholder: 'Note…', maxlength: 500,
-          onchange: async (ev) => { await rpc('console_pro_attente_maj', { p_id: x.id, p_note: ev.target.value }); } })));
+      h('td', {}, h('div', { class: 'actions-ligne' }, boutonAcces(x, x.rang, re), plus)));
   };
   const deps = [...new Set(tous.filter((p) => dansSection(p, f.region)).map((p) => p.departement))].filter(Boolean).sort(), acts = [...new Set([...tous, ...inscrits].map((p) => p.activite))].filter(Boolean).sort();
   const sel = (valeur, options, change, tout) => h('select', { class: 'champ', style: 'width:auto;padding:7px 10px;font-size:13px', onchange: (e) => change(e.target.value) },
@@ -2259,7 +2283,7 @@ async function blocParcours(att, re) {
     pages > 1 ? h('div', { style: 'display:flex;gap:10px;align-items:center;justify-content:center;margin-top:12px' },
       h('button', { class: 'btn-contour', disabled: pageParcours === 0, onclick: () => { pageParcours--; re(); } }, '‹'), h('span', { class: 'doux' }, `${pageParcours + 1} / ${pages}`),
       h('button', { class: 'btn-contour', disabled: pageParcours >= pages - 1, onclick: () => { pageParcours++; re(); } }, '›')) : '',
-    h('p', { class: 'note-bas' }, 'Le bouton de droite prépare le bon mail selon l’étape et le copie : collez avec Ctrl+V dans Outlook (expéditeur contact@tikette.fr), puis envoyez. « Premier mail » = le mail avec votre selfie ; « → Intéressé » quand quelqu’un répond oui ; « Mail place de fondateur » l’envoie vers le formulaire de tikette.fr/pro ; dès qu’il s’inscrit, il arrive tout seul en « Inscrit » ; « Valider » prépare le mail d’accès à son Espace Pro. Les 50 premiers inscrits sont fondateurs ; ensuite les mails parlent de « place de partenaire ». 20 à 30 premiers mails par jour au plus, relance 5 jours après. « ⚡ Envoyer à la suite » enchaîne les entreprises « À contacter » des filtres choisis : Entrée copie le mail et ouvre Outlook, Ctrl+V, Envoyer, puis Entrée pour le suivant.'));
+    h('p', { class: 'note-bas' }, 'Le bouton de chaque ligne ouvre le bon mail pour l’étape : vous le relisez, puis « Envoyer » le fait partir de contact@tikette.fr (les réponses arrivent dans cette boîte) et l’étape se met à jour. Le menu ⋯ propose les autres mails, le brouillon Outlook, « Il est intéressé », « Non merci » et la note. Les 50 premiers inscrits sont fondateurs. Environ 40 mails par jour au plus, relance 5 jours après.''));
 }
 async function pageEspacePro() {
   const g = generation;
