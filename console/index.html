@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HcpeANd1THtxVXWKH6qQOt1VjQmlrmp5jxsKnAl8QKo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hhJweKjqfMVh9KoOokGQvpWS5+tVImUMznFPgKuI6dk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -267,7 +267,7 @@
   .icone-btn { background: none; border: 1px solid transparent; color: var(--doux); border-radius: 8px; padding: 6px; display: inline-flex; margin-left: auto; }
   .icone-btn:hover { color: var(--creme); border-color: var(--ligne2); }
   main { padding: 0; gap: 0; display: block; }
-  #barre { display: flex; align-items: center; gap: 12px; padding: 12px 28px; border-bottom: 1px solid var(--ligne); position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--fond) 92%, transparent); backdrop-filter: blur(8px); flex-wrap: wrap; }
+  #barre { display: flex; align-items: center; gap: 12px; padding: 12px 28px; border-bottom: 1px solid var(--ligne); position: relative; z-index: 20; background: color-mix(in srgb, var(--fond) 92%, transparent); backdrop-filter: blur(8px); flex-wrap: wrap; }
   #barre .fil { color: var(--doux); font-size: 13px; }
   #barre .fil b { color: var(--creme); }
   #barre .droite { margin-left: auto; display: flex; gap: 8px; align-items: center; position: relative; }
@@ -393,7 +393,7 @@
   .apercu-mail tr:hover { background: none; }
   .case-ligne { width: 16px; height: 16px; accent-color: var(--creme); cursor: pointer; vertical-align: middle; }
   .ligne-cochee { background: color-mix(in srgb, var(--creme) 5%, transparent); }
-  .barre-groupe { position: sticky; top: 8px; z-index: 5; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; background: var(--panneau); border: 1px solid var(--ligne2); border-radius: 12px; box-shadow: 0 10px 30px var(--ombre); }
+  .barre-groupe { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(980px, calc(100vw - 32px)); z-index: 40; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; background: var(--panneau); border: 1px solid var(--ligne2); border-radius: 12px; box-shadow: 0 10px 30px var(--ombre); }
   .menu-flottant { position: fixed; z-index: 70; background: var(--panneau); border: 1px solid var(--ligne); border-radius: 10px; padding: 8px; min-width: 240px; box-shadow: 0 18px 40px var(--ombre); }
   .menu-flottant button { display: flex; align-items: center; gap: 9px; width: 100%; background: none; border: 0; color: var(--creme); padding: 8px 10px; border-radius: 7px; font-size: 13.5px; text-align: left; }
   .menu-flottant button:hover { background: var(--panneau2); }
@@ -402,7 +402,7 @@
   .menu-flottant .apparence button { justify-content: center; border-radius: 0; padding: 7px 0; color: var(--doux); }
   .menu-flottant .apparence button.on { background: var(--creme); color: var(--fond); font-weight: 600; }
   .menu-flottant .compte { padding: 8px 10px; border-top: 1px solid var(--ligne); margin-top: 4px; font-size: 12.5px; color: var(--doux); overflow-wrap: anywhere; }
-  #barre { position: sticky; top: 58px; z-index: 20; display: flex; align-items: center; gap: 6px; padding: 8px 28px; background: color-mix(in srgb, var(--fond) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--ligne); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #barre { position: relative; z-index: 20; display: flex; align-items: center; gap: 6px; padding: 8px 28px; background: color-mix(in srgb, var(--fond) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--ligne); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   #barre::-webkit-scrollbar { display: none; }
   .sous { display: inline-flex; align-items: center; gap: 7px; background: none; border: 0; color: var(--doux); font-size: 13.5px; font-weight: 500; padding: 6px 11px; border-radius: 7px; white-space: nowrap; }
   .sous:hover { color: var(--creme); }
@@ -1818,9 +1818,85 @@ function mailAttente(x, rang) {
   return `mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(corps)}`;
 }
 // Signature des mails envoyés depuis la console : modifiable (Greg, 1er déc. 2026), gardée dans ce navigateur.
+// Plusieurs signatures au choix (Greg, 1er déc. 2026), gardées dans ce navigateur (le dépôt de la console est public).
 const SIGNATURE_DEFAUT = { nom: 'Yvan DRACA', fonction: 'Cofondateur · Tikette', telephone: '', phrase: 'Choisis l’ambiance, On organise.' };
-function lireSignature() {
-  try { return { ...SIGNATURE_DEFAUT, ...JSON.parse(localStorage.getItem('console-signature') || '{}') }; } catch (e) { return { ...SIGNATURE_DEFAUT }; }
+const SIGNATURES_DEPART = [SIGNATURE_DEFAUT, { nom: 'Gregory HUBERT', fonction: 'Cofondateur · Tikette', telephone: '', phrase: 'Choisis l’ambiance, On organise.' }];
+function lireSignatures() {
+  try {
+    const g = JSON.parse(localStorage.getItem('console-signatures') || 'null');
+    if (g && Array.isArray(g.liste) && g.liste.length) return { liste: g.liste, choix: Math.min(g.choix || 0, g.liste.length - 1) };
+    const ancienne = JSON.parse(localStorage.getItem('console-signature') || 'null'); // ancienne signature unique
+    if (ancienne && ancienne.nom) return { liste: [{ ...SIGNATURE_DEFAUT, ...ancienne }, ...SIGNATURES_DEPART.filter((x) => x.nom !== ancienne.nom)], choix: 0 };
+  } catch (e) {}
+  return { liste: SIGNATURES_DEPART.map((x) => ({ ...x })), choix: 0 };
+}
+function garderSignatures(g) { try { localStorage.setItem('console-signatures', JSON.stringify(g)); } catch (e) {} }
+function lireSignature() { const g = lireSignatures(); return { ...SIGNATURE_DEFAUT, ...g.liste[g.choix] }; }
+// Remplace la signature dans un aperçu déjà modifié à la main (repère : le commentaire <!--sig-->).
+function remplacerSignature(conteneur) {
+  const tw = document.createTreeWalker(conteneur, NodeFilter.SHOW_COMMENT);
+  let n, trouve = false;
+  while ((n = tw.nextNode())) {
+    if (n.data !== 'sig') continue;
+    let t = n.nextSibling; while (t && t.nodeType !== 1) t = t.nextSibling;
+    const tmp = document.createElement('div'); tmp.innerHTML = signatureHtml();
+    if (t) t.replaceWith(...[...tmp.childNodes].filter((c) => c.nodeType !== 8)); trouve = true; break;
+  }
+  return trouve;
+}
+// Sélecteur de signature : menu + « modifier » (nom, fonction, téléphone, phrase) + nouvelle / supprimer.
+function choixSignature(changement) {
+  const g = lireSignatures();
+  const menu = h('select', { class: 'champ', style: 'width:auto;padding:6px 10px;font-size:13px' });
+  const champs = {}, bloc = h('div', { hidden: true, style: 'margin-top:8px;padding:12px;border:1px solid var(--ligne);border-radius:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px' });
+  const remplir = () => {
+    menu.replaceChildren(...g.liste.map((x, i) => h('option', { value: i, selected: i === g.choix }, x.nom || 'Sans nom')), h('option', { value: 'nouvelle' }, '+ Nouvelle signature'));
+    for (const k of Object.keys(champs)) champs[k].value = g.liste[g.choix][k] || '';
+  };
+  const champSig = (cle, ph) => (champs[cle] = h('input', { class: 'champ', style: 'padding:7px 10px;font-size:13px', placeholder: ph, oninput: (e) => { g.liste[g.choix][cle] = e.target.value; } }));
+  bloc.append(champSig('nom', 'Prénom NOM'), champSig('fonction', 'Fonction (ex. Cofondateur · Tikette)'), champSig('telephone', 'Téléphone (facultatif)'), champSig('phrase', 'Petite phrase (facultatif)'),
+    h('div', { style: 'display:flex;gap:10px;align-items:center' },
+      h('button', { class: 'btn mini', onclick: () => { garderSignatures(g); remplir(); changement(); } }, 'Enregistrer'),
+      h('button', { class: 'btn-lien', style: 'font-size:12.5px', onclick: () => { if (g.liste.length < 2) return; g.liste.splice(g.choix, 1); g.choix = 0; garderSignatures(g); remplir(); changement(); } }, 'Supprimer celle-ci')));
+  menu.onchange = () => {
+    if (menu.value === 'nouvelle') { g.liste.push({ nom: '', fonction: 'Cofondateur · Tikette', telephone: '', phrase: '' }); g.choix = g.liste.length - 1; bloc.hidden = false; }
+    else g.choix = Number(menu.value);
+    garderSignatures(g); remplir(); changement();
+  };
+  remplir();
+  return h('div', {}, h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, h('span', { class: 'doux', style: 'font-size:12.5px' }, 'Signature'), menu,
+    h('button', { class: 'btn-lien', style: 'font-size:12.5px', onclick: () => { bloc.hidden = !bloc.hidden; } }, 'modifier')), bloc);
+}
+// Éditeur de mail commun (un mail ou un envoi groupé) : choix du mail, objet et texte modifiables, signature au choix.
+function editeurMail({ choix, fabrique, type }) {
+  let modifie = false, m = null;
+  const onglets = h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' });
+  const objet = h('input', { class: 'champ', style: 'flex:1;min-width:0;padding:7px 10px;font-size:13px;font-weight:600', oninput: () => { modifie = true; avis.hidden = false; } });
+  const apercu = h('div', { class: 'apercu-mail', contenteditable: 'true', spellcheck: 'true', title: 'Clique dans le mail pour changer une phrase',
+    style: 'max-height:40vh;overflow:auto;border:1px solid var(--ligne);border-radius:10px;background:#fff;padding:12px 14px;outline:none',
+    oninput: () => { modifie = true; avis.hidden = false; } });
+  const avis = h('div', { hidden: true, class: 'doux', style: 'font-size:12px' }, 'Mail modifié à la main. ',
+    h('button', { class: 'btn-lien', style: 'font-size:12px', onclick: () => dessiner() }, 'Revenir au texte d’origine'));
+  const dessiner = () => {
+    m = fabrique(type);
+    modifie = false; avis.hidden = true;
+    objet.value = m.objet;
+    apercu.innerHTML = m.html.includes('<!--sig-->') ? m.html : m.html + '<br>' + signatureHtml();
+    onglets.replaceChildren(...choix.map(([k, l]) => h('button', { class: k === type ? 'btn mini' : 'btn-contour mini', onclick: () => {
+      if (modifie && !confirm('Tes modifications seront perdues. Changer de mail ?')) return; type = k; dessiner(); } }, l)));
+  };
+  const signature = choixSignature(() => { if (modifie) remplacerSignature(apercu); else dessiner(); });
+  const el = h('div', { style: 'display:flex;flex-direction:column;gap:10px' }, onglets,
+    h('div', { style: 'display:flex;gap:8px;align-items:center' }, h('span', { class: 'doux', style: 'font-size:13px' }, 'Objet'), objet),
+    apercu, h('div', { class: 'doux', style: 'font-size:12px;margin-top:-4px' }, '✎ Clique dans le mail pour changer une phrase.'), avis, signature);
+  dessiner();
+  return {
+    el,
+    type: () => type,
+    modifie: () => modifie,
+    // Le mail tel qu'il est à l'écran (objet, texte et signature modifiés compris).
+    actuel: () => ({ ...m, objet: objet.value.trim() || m.objet, html: apercu.innerHTML, corps: apercu.innerText.replace(/\n{3,}/g, '\n\n').trim() }),
+  };
 }
 const echapHtml = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function signatureHtml(sig = lireSignature()) {
@@ -2044,48 +2120,43 @@ async function envoyerMailDirect(m) {
 // apres(type) met l'étape à jour une fois le mail parti.
 function fenetreMail(x, { rang, restePlaces, defaut, apres, premier }) {
   const CHOIX = [premier && ['premier', 'Premier mail'], ['relance', 'Relance'], ['inscription', 'Va t’inscrire'], ['merci', 'Merci pour l’inscription']].filter(Boolean);
-  const fabrique = { premier: () => mailProspect(x, false), merci: () => mailMerci(x, rang), relance: () => mailRelance(x), inscription: () => mailFondateur(x, restePlaces > 0) };
-  let type = defaut || 'relance', m = fabrique[type]();
-  const champ = h('input', { class: 'champ', style: 'flex:1;min-width:0', value: m.a || '', placeholder: 'adresse@exemple.fr' });
-  const objet = h('div', { style: 'font-size:13px;margin:10px 0 6px' });
-  const apercu = h('div', { class: 'apercu-mail', style: 'max-height:44vh;overflow:auto;border:1px solid var(--ligne);border-radius:10px;background:#fff;padding:12px 14px' });
+  const fabrique = (t) => ({ premier: () => mailProspect(x, false), merci: () => mailMerci(x, rang), relance: () => mailRelance(x), inscription: () => mailFondateur(x, restePlaces > 0) })[t]();
+  const ed = editeurMail({ choix: CHOIX, fabrique, type: defaut || 'relance' });
+  const champ = h('input', { class: 'champ', style: 'flex:1;min-width:0', value: fabrique(ed.type()).a || '', placeholder: 'adresse@exemple.fr' });
   const etat = h('div', { class: 'doux', style: 'font-size:13px;min-height:18px;margin-top:8px' });
-  const onglets = h('div', { class: 'segments', style: 'display:flex;gap:6px;flex-wrap:wrap' });
-  const dessiner = () => {
-    m = fabrique[type]();
-    objet.replaceChildren(h('span', { class: 'doux' }, 'Objet : '), h('b', {}, m.objet));
-    apercu.innerHTML = m.html.includes('<!--sig-->') ? m.html : m.html + '<br>' + signatureHtml();
-    onglets.replaceChildren(...CHOIX.map(([k, l]) => h('button', { class: k === type ? 'btn mini' : 'btn-contour mini', onclick: () => { type = k; dessiner(); } }, l)));
-    etat.textContent = '';
-  };
   const envoyer = h('button', { class: 'btn', onclick: async () => {
     const a = champ.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(a)) { etat.textContent = 'Adresse invalide.'; return; }
     envoyer.disabled = true; etat.textContent = 'Envoi…';
     try {
-      await envoyerMailDirect({ ...m, a });
+      await envoyerMailDirect({ ...ed.actuel(), a });
       etat.textContent = 'Envoyé ✓';
-      if (apres) await apres(type).catch(() => {});
+      if (apres) await apres(ed.type()).catch(() => {});
       setTimeout(fermer, 900);
     } catch (e) { etat.textContent = String(e.message || e); envoyer.disabled = false; }
   } }, 'Envoyer');
   const copier = h('button', { class: 'btn-lien', style: 'font-size:12.5px', onclick: async () => {
-    const ok = await copierMailProspect({ ...m, a: champ.value.trim() });
+    const ok = await copierMailProspect({ ...ed.actuel(), a: champ.value.trim() });
     etat.textContent = ok ? 'Copié ✓ · Ctrl+V dans un nouveau mail' : 'Copie impossible.';
   } }, 'copier le mail (mis en forme)');
   const copierTexte = h('button', { class: 'btn-lien', style: 'font-size:12.5px', onclick: async () => {
-    try { await navigator.clipboard.writeText(m.corps); etat.textContent = 'Texte copié ✓'; } catch (e) { etat.textContent = 'Copie impossible.'; }
+    try { await navigator.clipboard.writeText(ed.actuel().corps); etat.textContent = 'Texte copié ✓'; } catch (e) { etat.textContent = 'Copie impossible.'; }
   } }, 'copier le texte seul');
-  // Modifier la signature (gardée dans ce navigateur : chacun peut avoir la sienne).
-  const sig = lireSignature();
-  const champSig = (cle, ph) => h('input', { class: 'champ', style: 'padding:7px 10px;font-size:13px', value: sig[cle] || '', placeholder: ph, oninput: (e) => { sig[cle] = e.target.value; } });
-  const blocSig = h('div', { hidden: true, style: 'margin-top:12px;padding:12px;border:1px solid var(--ligne);border-radius:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px' },
-    champSig('nom', 'Prénom NOM'), champSig('fonction', 'Fonction (ex. Cofondateur · Tikette)'), champSig('telephone', 'Téléphone (facultatif)'), champSig('phrase', 'Petite phrase (facultatif)'),
-    h('div', { style: 'display:flex;gap:10px;align-items:center' },
-      h('button', { class: 'btn mini', onclick: () => { try { localStorage.setItem('console-signature', JSON.stringify(sig)); } catch (e) {} dessiner(); etat.textContent = 'Signature enregistrée ✓'; } }, 'Enregistrer'),
-      h('button', { class: 'btn-lien', style: 'font-size:12.5px', onclick: () => { try { localStorage.removeItem('console-signature'); } catch (e) {} Object.assign(sig, SIGNATURE_DEFAUT); blocSig.querySelectorAll('input').forEach((i, n) => { i.value = sig[['nom', 'fonction', 'telephone', 'phrase'][n]] || ''; }); dessiner(); } }, 'Remettre celle d’Yvan')));
-  const boutonSig = h('button', { class: 'btn-lien', style: 'font-size:12.5px', onclick: () => { blocSig.hidden = !blocSig.hidden; } }, 'modifier la signature');
-  // Envoi de test vers sa propre adresse : gardée dans ce navigateur seulement (le dépôt de la console est public).
+  const test = blocTest(() => ed.actuel(), etat);
+  const voile = h('div', { class: 'voile', onclick: (e) => { if (e.target === voile) fermer(); } },
+    h('div', { class: 'fenetre', style: 'max-width:780px;display:flex;flex-direction:column;gap:12px' },
+      h('div', { class: 'haut-fenetre', style: 'margin-bottom:0' }, h('h1', { class: 'titre', style: 'margin:0;font-size:20px' }, 'Envoyer un mail · ', nomCourt(x.nom || '')), h('button', { class: 'btn-contour', onclick: () => fermer() }, 'Fermer')),
+      h('div', { style: 'display:flex;gap:8px;align-items:center' }, h('span', { class: 'doux', style: 'font-size:13px' }, 'À'), champ, h('button', { class: 'btn-contour mini', onclick: async () => { try { await navigator.clipboard.writeText(champ.value.trim()); etat.textContent = 'Adresse copiée ✓'; } catch (e) { etat.textContent = 'Copie impossible.'; } } }, 'Copier l’adresse')),
+      ed.el, test,
+      h('div', { style: 'display:flex;gap:14px;align-items:center;flex-wrap:wrap' }, envoyer, copier, copierTexte, h('span', { class: 'doux', style: 'font-size:12px' }, 'Part de contact@tikette.fr, les réponses arrivent dans cette boîte.')),
+      etat));
+  function echap(e) { if (e.key === 'Escape' && document.activeElement?.getAttribute('contenteditable') !== 'true') fermer(); }
+  function fermer() { voile.remove(); document.removeEventListener('keydown', echap); }
+  document.addEventListener('keydown', echap);
+  document.body.append(voile);
+}
+// Cadre « Test » : envoie le mail à son adresse perso (gardée dans ce navigateur), sans toucher à l'étape.
+function blocTest(mailActuel, etat) {
   let adrTest = ''; try { adrTest = localStorage.getItem('console-adresse-test') || ''; } catch (e) {}
   const champTest = h('input', { class: 'champ', style: 'flex:1;min-width:180px;padding:7px 10px;font-size:13px', value: adrTest, placeholder: 'ton adresse perso' });
   const test = h('button', { class: 'btn-contour mini', onclick: async () => {
@@ -2093,25 +2164,13 @@ function fenetreMail(x, { rang, restePlaces, defaut, apres, premier }) {
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t)) { etat.textContent = 'Adresse de test invalide.'; return; }
     try { localStorage.setItem('console-adresse-test', t); } catch (e) {}
     test.disabled = true; etat.textContent = 'Envoi du test…';
-    try { await envoyerMailDirect({ ...m, a: t, objet: '[TEST] ' + m.objet }); etat.textContent = 'Test envoyé à ' + t + ' ✓ (l’étape de l’entreprise ne bouge pas)'; }
+    const m = mailActuel();
+    try { await envoyerMailDirect({ ...m, a: t, objet: '[TEST] ' + m.objet }); etat.textContent = 'Test envoyé à ' + t + ' ✓ (aucune étape ne bouge)'; }
     catch (e) { etat.textContent = String(e.message || e); }
     test.disabled = false;
   } }, 'M’envoyer un test');
-  const voile = h('div', { class: 'voile', onclick: (e) => { if (e.target === voile) fermer(); } },
-    h('div', { class: 'fenetre', style: 'max-width:760px' },
-      h('div', { class: 'haut-fenetre' }, h('h1', { class: 'titre', style: 'margin:0;font-size:20px' }, 'Envoyer un mail · ', nomCourt(x.nom || '')), h('button', { class: 'btn-contour', onclick: () => fermer() }, 'Fermer')),
-      onglets,
-      h('div', { style: 'display:flex;gap:8px;align-items:center;margin-top:12px' }, h('span', { class: 'doux', style: 'font-size:13px' }, 'À'), champ, h('button', { class: 'btn-contour mini', onclick: async () => { try { await navigator.clipboard.writeText(champ.value.trim()); etat.textContent = 'Adresse copiée ✓'; } catch (e) { etat.textContent = 'Copie impossible.'; } } }, 'Copier l’adresse')),
-      objet, apercu,
-      h('div', { style: 'display:flex;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;border:1px dashed var(--ligne2);border-radius:10px;flex-wrap:wrap' },
-        h('b', { style: 'font-size:13px' }, 'Test'), h('span', { class: 'doux', style: 'font-size:12.5px' }, 'm’envoyer ce mail à'), champTest, test),
-      h('div', { style: 'display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap' }, envoyer, copier, copierTexte, boutonSig, h('span', { class: 'doux', style: 'font-size:12px' }, 'Part de contact@tikette.fr, les réponses arrivent dans cette boîte.')),
-      blocSig, etat));
-  function echap(e) { if (e.key === 'Escape') fermer(); }
-  function fermer() { voile.remove(); document.removeEventListener('keydown', echap); }
-  document.addEventListener('keydown', echap);
-  document.body.append(voile);
-  dessiner();
+  return h('div', { style: 'display:flex;gap:8px;align-items:center;padding:10px 12px;border:1px dashed var(--ligne2);border-radius:10px;flex-wrap:wrap' },
+    h('b', { style: 'font-size:13px' }, 'Test'), h('span', { class: 'doux', style: 'font-size:12.5px' }, 'm’envoyer ce mail à'), champTest, test);
 }
 // Ajouter une entreprise à la main (demande de Greg, 1er déc. 2026) : passe par console_prospects_importer.
 function fenetreAjoutEntreprise(tous, activites, re) {
@@ -2280,8 +2339,15 @@ async function blocParcours(att, re) {
     Object.entries(ETAPES_PROSPECT).map(([k, l]) => h('option', { value: k, selected: k === p.statut }, l)));
   const noteProspect = (p) => petit(p.note ? 'note ✓' : 'note', async () => { const t = prompt('Note sur ' + nomCourt(p.nom), p.note || ''); if (t !== null) { await maj(p, null, t); reLigne(p); } });
   // Cases à cocher (Greg, 1er déc. 2026) : envoyer le même mail à plusieurs entreprises d'un coup.
-  const caseLigne = (cle) => h('input', { type: 'checkbox', class: 'case-ligne', checked: selectionParcours.has(cle), 'aria-label': 'Sélectionner',
-    onchange: (e) => { if (e.target.checked) selectionParcours.add(cle); else selectionParcours.delete(cle); e.target.closest('tr')?.classList.toggle('ligne-cochee', e.target.checked); majSelection(); } });
+  // Maj (Shift) + clic : coche tout entre la dernière case touchée et celle-ci.
+  let derniereCase = null;
+  const caseLigne = (cle) => h('input', { type: 'checkbox', class: 'case-ligne', checked: selectionParcours.has(cle), 'aria-label': 'Sélectionner', title: 'Maj + clic pour cocher une plage',
+    onclick: (e) => {
+      const ordre = morceau.map(cleLigne), i = ordre.indexOf(cle), j = derniereCase == null ? -1 : ordre.indexOf(derniereCase);
+      if ((e.shiftKey || e.ctrlKey || e.metaKey) && j >= 0 && i >= 0 && i !== j) cocher(ordre.slice(Math.min(i, j), Math.max(i, j) + 1), e.target.checked);
+      else cocher([cle], e.target.checked);
+      derniereCase = cle;
+    } });
   // Ligne d'une entreprise : un seul bouton principal (la prochaine étape) + menu « ⋯ » pour le reste (Greg, 1er déc. 2026).
   const suiteMail = (p, avant) => async (t) => {
     if (t === 'premier') await maj(p, 'envoye');
@@ -2376,9 +2442,12 @@ async function blocParcours(att, re) {
   }
   function envoiGroupe(liste, type, libelle) {
     const avecAdr = liste.filter((l) => (l.type === 'inscrit' ? l.x.email : adresseProspect(l.x)));
+    if (!avecAdr.length) { alert('Aucune des entreprises cochées n’a d’adresse e-mail.'); return; }
     const sans = liste.length - avecAdr.length;
     const jour = new Date().toDateString();
     const dejaAujourdhui = tous.filter((x) => (x.contacte_le && new Date(x.contacte_le).toDateString() === jour) || (x.relance_le && new Date(x.relance_le).toDateString() === jour)).length;
+    // Aperçu sur la 1re entreprise ; si le mail est modifié à la main, c'est ce texte-là qui part à toutes.
+    const ed = editeurMail({ choix: MAILS_GROUPE, fabrique: (t) => mailPour(avecAdr[0], t), type });
     const etat = h('div', { class: 'doux', style: 'font-size:13px;min-height:18px' });
     const barre = h('div', { style: 'height:6px;border-radius:3px;background:var(--ligne);overflow:hidden' }, h('div', { style: 'height:100%;width:0;background:var(--vert);transition:width .3s' }));
     const erreurs = h('div', { style: 'font-size:12.5px;color:var(--rouge);max-height:140px;overflow:auto' });
@@ -2386,11 +2455,12 @@ async function blocParcours(att, re) {
     const go = h('button', { class: 'btn', onclick: async () => {
       if (enCours) { stop = true; go.textContent = 'Arrêt…'; return; }
       enCours = true; go.textContent = 'Arrêter'; let ok = 0;
+      const t = ed.type(), commun = ed.modifie() ? ed.actuel() : null;
       for (let i = 0; i < avecAdr.length && !stop; i++) {
-        const l = avecAdr[i], m = mailPour(l, type);
-        const a = l.type === 'inscrit' ? l.x.email : m.a;
+        const l = avecAdr[i], m = commun ? { ...mailPour(l, t), objet: commun.objet, html: commun.html, corps: commun.corps } : mailPour(l, t);
+        const a = l.type === 'inscrit' ? l.x.email : adresseProspect(l.x);
         etat.textContent = `Envoi ${i + 1} / ${avecAdr.length} · ${nomCourt(l.x.nom)}…`;
-        try { await envoyerMailDirect({ ...m, a }); ok++; await apresGroupe(l, type).catch(() => {}); selectionParcours.delete(cleLigne(l)); reLigne(l.x, l.type); }
+        try { await envoyerMailDirect({ ...m, a }); ok++; await apresGroupe(l, t).catch(() => {}); selectionParcours.delete(cleLigne(l)); reLigne(l.x, l.type); }
         catch (e) { erreurs.append(h('div', {}, nomCourt(l.x.nom), ' : ', String(e.message || e))); if (/mot de passe|PROSPECTION_SMTP_PASS|Réservé/.test(String(e.message))) break; }
         barre.firstChild.style.width = Math.round(((i + 1) / avecAdr.length) * 100) + '%';
         if (i < avecAdr.length - 1 && !stop) await new Promise((r) => setTimeout(r, 4000)); // un mail toutes les 4 s : plus naturel pour les filtres anti-spam
@@ -2398,16 +2468,19 @@ async function blocParcours(att, re) {
       enCours = false;
       etat.textContent = `${ok} mail${ok > 1 ? 's' : ''} envoyé${ok > 1 ? 's' : ''}${stop ? ' (arrêté)' : ''} ✓`;
       go.textContent = 'Fermer'; go.onclick = () => { fermer(); };
-    } }, `Envoyer ${avecAdr.length} mail${avecAdr.length > 1 ? 's' : ''}`);
+    } }, `Envoyer à ${avecAdr.length} entreprise${avecAdr.length > 1 ? 's' : ''}`);
     const voile = h('div', { class: 'voile', onclick: (e) => { if (e.target === voile && !enCours) fermer(); } },
-      h('div', { class: 'fenetre', style: 'max-width:560px;display:flex;flex-direction:column;gap:12px' },
-        h('div', { class: 'haut-fenetre' }, h('h1', { class: 'titre', style: 'margin:0;font-size:20px' }, libelle, ' · ', nombre(avecAdr.length), avecAdr.length > 1 ? ' entreprises' : ' entreprise'),
+      h('div', { class: 'fenetre', style: 'max-width:780px;display:flex;flex-direction:column;gap:12px' },
+        h('div', { class: 'haut-fenetre', style: 'margin-bottom:0' }, h('h1', { class: 'titre', style: 'margin:0;font-size:20px' }, 'Envoi groupé · ', nombre(avecAdr.length), avecAdr.length > 1 ? ' entreprises' : ' entreprise'),
           h('button', { class: 'btn-contour', onclick: () => { if (!enCours) fermer(); } }, 'Fermer')),
-        h('div', { style: 'max-height:200px;overflow:auto;border:1px solid var(--ligne);border-radius:10px;padding:6px 10px;font-size:13px' },
-          avecAdr.map((l) => h('div', { style: 'display:flex;justify-content:space-between;gap:10px;padding:3px 0' }, h('span', {}, nomCourt(l.x.nom)), h('span', { class: 'doux' }, l.type === 'inscrit' ? l.x.email : adresseProspect(l.x))))),
+        h('details', {}, h('summary', { class: 'doux', style: 'font-size:13px;cursor:pointer' }, `Voir les ${avecAdr.length} destinataires`),
+          h('div', { style: 'max-height:160px;overflow:auto;border:1px solid var(--ligne);border-radius:10px;padding:6px 10px;font-size:13px;margin-top:6px' },
+            avecAdr.map((l) => h('div', { style: 'display:flex;justify-content:space-between;gap:10px;padding:3px 0' }, h('span', {}, nomCourt(l.x.nom)), h('span', { class: 'doux' }, l.type === 'inscrit' ? l.x.email : adresseProspect(l.x)))))),
         sans ? h('div', { class: 'doux', style: 'font-size:12.5px' }, `${sans} sans adresse e-mail : ignorée${sans > 1 ? 's' : ''}.`) : '',
         dejaAujourdhui + avecAdr.length > 40 ? h('div', { style: 'color:var(--jaune);font-size:12.5px' }, `Avec les ${dejaAujourdhui} déjà partis aujourd’hui, ça fait plus de 40 : risque de finir en indésirables. Mieux vaut en garder pour demain.`) : '',
-        h('div', { class: 'doux', style: 'font-size:12.5px' }, 'Un mail toutes les 4 secondes, depuis contact@tikette.fr, avec ta signature. L’étape de chaque entreprise se met à jour.'),
+        h('div', { class: 'doux', style: 'font-size:12.5px' }, `Aperçu pour ${nomCourt(avecAdr[0].x.nom)}. Si tu modifies le mail, c’est ce texte qui part à toutes.`),
+        ed.el, blocTest(() => ed.actuel(), etat),
+        h('div', { class: 'doux', style: 'font-size:12.5px' }, 'Un mail toutes les 4 secondes, depuis contact@tikette.fr. L’étape de chaque entreprise se met à jour.'),
         barre, h('div', { style: 'display:flex;gap:12px;align-items:center' }, go, etat), erreurs));
     function fermer() { voile.remove(); }
     document.body.append(voile);
@@ -2432,7 +2505,7 @@ async function blocParcours(att, re) {
       h('input', { class: 'champ', type: 'number', min: 1, max: 200, value: auto.par_jour, style: 'width:70px;padding:6px 8px', onchange: (e) => regler(auto.actif, Number(e.target.value)) })),
     h('button', { class: auto.actif ? 'btn-contour' : 'btn', onclick: () => regler(!auto.actif) }, auto.actif ? 'Mettre en pause' : 'Lancer l’envoi auto')) : '';
   majSelection();
-  return h('div', {},
+  return h('div', { style: 'padding-bottom:90px' },
     carteAuto,
     h('div', { class: 'kpis' },
       kpi('À contacter', nombre(n('a_contacter')), tous.filter((p) => p.statut === 'a_contacter' && p.email).length + ' avec un e-mail'),
