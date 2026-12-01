@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ciATLf/SeShYkAU8YtQLuc5xKQyC6q8YDtGDhXlAP38='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-z17arta6j8F+GFDiibGKMSRjBWL95mn7tEh4Mvnpmps='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -1954,6 +1954,88 @@ function mailFondateur(p, fondateur) {
   const a = adresseProspect(p);
   return { a, objet, corps, html, mailto: `mailto:${encodeURIComponent(a)}?subject=${encodeURIComponent(objet)}` };
 }
+// Mail « merci pour votre inscription » (liste d'attente de tikette.fr/pro), même style que le mail « place de fondateur ».
+function mailMerci(x, rang) {
+  const fondateur = rang && rang <= 50;
+  const objet = 'Merci pour votre inscription sur Tikette';
+  const P = (t, m = '0 0 14px') => `<p style="margin:${m};font-family:Aptos,Calibri,Arial,sans-serif;font-size:15px;line-height:1.5;color:#2A1D45">${t}</p>`;
+  const encadre = (t) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px"><tr><td bgcolor="#FFF4D6" style="background:#FFF4D6;border-left:4px solid #FFD166;border-radius:8px;padding:14px 16px;font-family:Aptos,Calibri,Arial,sans-serif;font-size:14px;line-height:1.5;color:#2A1D45">${t}</td></tr></table>`;
+  const titre = fondateur ? 'titre-place-fondateur.png' : 'titre-place-partenaire.png';
+  const html = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F1ECFA" style="background:#F1ECFA;border-collapse:collapse"><tr><td align="center" style="padding:28px 12px">`
+    + `<table role="presentation" width="60%" align="center" cellpadding="0" cellspacing="0" border="0" style="width:60%;min-width:320px;border-collapse:collapse;margin:0 auto">`
+    + `<tr><td bgcolor="#A88BE0" style="background:#A88BE0;border-radius:16px 16px 0 0;padding:22px 32px;line-height:0"><img src="https://tikette.fr/mail/${titre}" width="420" height="64" alt="tikette · merci pour votre inscription" style="display:block;width:420px;max-width:100%;height:auto;border:0"></td></tr>`
+    + `<tr><td bgcolor="#FFF7FA" style="background:#FFF7FA;padding:32px 40px 12px;border:1px solid #F3DDE6;border-top:0">`
+    + P('Bonjour,') + P('Merci pour votre inscription sur <b>tikette.fr/pro</b>, ça nous fait vraiment plaisir de vous compter parmi nos partenaires !')
+    + (fondateur ? encadre(`&#9733; <b>Vous êtes n° ${rang} : votre place de partenaire fondateur est réservée</b><br>0 % de commission jusqu’au 31 mars 2027, puis 8 % à vie.`) : '')
+    + P('On vérifie vos informations et vous recevez très vite l’accès à votre <b>Espace Pro</b>, pour créer vos activités avant le lancement du <b>14 décembre</b>.')
+    + P('Une question d’ici là ? Répondez simplement à ce mail.')
+    + P('À très vite,', '8px 0 14px') + SIGNATURE_YVAN
+    + `</td></tr></table></td></tr></table>`;
+  const corps = ['Bonjour,', 'Merci pour votre inscription sur tikette.fr/pro, ça nous fait vraiment plaisir de vous compter parmi nos partenaires !',
+    fondateur ? `Vous êtes n° ${rang} : votre place de partenaire fondateur est réservée (0 % de commission jusqu’au 31 mars 2027, puis 8 % à vie).` : '',
+    'On vérifie vos informations et vous recevez très vite l’accès à votre Espace Pro, pour créer vos activités avant le lancement du 14 décembre.',
+    'Une question d’ici là ? Répondez simplement à ce mail.', 'À très vite,\n\nYvan DRACA\nCofondateur · Tikette\ntikette.fr · contact@tikette.fr\nChoisis l’ambiance, On organise.'].filter(Boolean).join('\n\n');
+  const a = adresseProspect(x);
+  return { a, objet, corps, html, mailto: `mailto:${encodeURIComponent(a)}?subject=${encodeURIComponent(objet)}` };
+}
+// Envoi direct depuis la console (fonction Supabase console-mail : boîte OVH contact@tikette.fr, sans Outlook).
+async function envoyerMailDirect(m) {
+  const html = m.html.includes('Yvan DRACA') ? m.html : m.html + '<br>' + SIGNATURE_YVAN;
+  const { data, error } = await sb.functions.invoke('console-mail', { body: { a: m.a, objet: m.objet, html, texte: m.corps } });
+  if (error) {
+    let msg = error.message;
+    try { msg = (await error.context.json()).erreur || msg; } catch (e) {}
+    throw new Error(/not found|404/i.test(msg) ? 'La fonction console-mail n’est pas encore en ligne.' : msg);
+  }
+  return data;
+}
+// Fenêtre « Envoyer un mail » d'une ligne de Partenaires : 3 mails au choix, aperçu, envoi direct.
+// apres(type) met l'étape à jour une fois le mail parti.
+function fenetreMail(x, { rang, restePlaces, defaut, apres }) {
+  const CHOIX = [['merci', 'Merci pour l’inscription'], ['relance', 'Relance'], ['inscription', 'Va t’inscrire']];
+  const fabrique = { merci: () => mailMerci(x, rang), relance: () => mailRelance(x), inscription: () => mailFondateur(x, restePlaces > 0) };
+  let type = defaut || 'relance', m = fabrique[type]();
+  const champ = h('input', { class: 'champ', style: 'flex:1;min-width:0', value: m.a || '', placeholder: 'adresse@exemple.fr' });
+  const objet = h('div', { style: 'font-size:13px;margin:10px 0 6px' });
+  const apercu = h('div', { style: 'max-height:52vh;overflow:auto;border:1px solid var(--ligne);border-radius:10px;background:#fff' });
+  const etat = h('div', { class: 'doux', style: 'font-size:13px;min-height:18px;margin-top:8px' });
+  const onglets = h('div', { class: 'segments', style: 'display:flex;gap:6px;flex-wrap:wrap' });
+  const dessiner = () => {
+    m = fabrique[type]();
+    objet.replaceChildren(h('span', { class: 'doux' }, 'Objet : '), h('b', {}, m.objet));
+    apercu.innerHTML = m.html.includes('Yvan DRACA') ? m.html : m.html + '<br>' + SIGNATURE_YVAN;
+    onglets.replaceChildren(...CHOIX.map(([k, l]) => h('button', { class: k === type ? 'btn mini' : 'btn-contour mini', onclick: () => { type = k; dessiner(); } }, l)));
+    etat.textContent = '';
+  };
+  const envoyer = h('button', { class: 'btn', onclick: async () => {
+    const a = champ.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(a)) { etat.textContent = 'Adresse invalide.'; return; }
+    envoyer.disabled = true; etat.textContent = 'Envoi…';
+    try {
+      await envoyerMailDirect({ ...m, a });
+      etat.textContent = 'Envoyé ✓';
+      if (apres) await apres(type).catch(() => {});
+      setTimeout(fermer, 900);
+    } catch (e) { etat.textContent = String(e.message || e); envoyer.disabled = false; }
+  } }, 'Envoyer');
+  const copier = h('button', { class: 'btn-lien', style: 'font-size:12.5px', onclick: async () => {
+    const ok = await copierMailProspect({ ...m, a: champ.value.trim() });
+    etat.textContent = ok ? 'Copié ✓ · Ctrl+V dans un nouveau mail' : 'Copie impossible.';
+  } }, 'ou copier pour Outlook');
+  const voile = h('div', { class: 'voile', onclick: (e) => { if (e.target === voile) fermer(); } },
+    h('div', { class: 'fenetre', style: 'max-width:760px' },
+      h('div', { class: 'haut-fenetre' }, h('h1', { class: 'titre', style: 'margin:0;font-size:20px' }, 'Envoyer un mail · ', nomCourt(x.nom || '')), h('button', { class: 'btn-contour', onclick: () => fermer() }, 'Fermer')),
+      onglets,
+      h('div', { style: 'display:flex;gap:8px;align-items:center;margin-top:12px' }, h('span', { class: 'doux', style: 'font-size:13px' }, 'À'), champ),
+      objet, apercu,
+      h('div', { style: 'display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap' }, envoyer, copier, h('span', { class: 'doux', style: 'font-size:12px' }, 'Part de contact@tikette.fr, les réponses arrivent dans cette boîte.')),
+      etat));
+  function echap(e) { if (e.key === 'Escape') fermer(); }
+  function fermer() { voile.remove(); document.removeEventListener('keydown', echap); }
+  document.addEventListener('keydown', echap);
+  document.body.append(voile);
+  dessiner();
+}
 // File d'envoi à la suite (demande de Greg, 14 nov. 2026) : un clic (ou Entrée) copie le mail du suivant et ouvre Outlook,
 // Greg colle (Ctrl+V) et envoie, puis revient : la ligne passe en « Mail envoyé » et le suivant est prêt.
 let fileEnvoi = null;
@@ -2089,7 +2171,9 @@ async function blocParcours(att, re) {
         p.note ? h('div', { class: 'doux', style: 'font-size:11.5px;max-width:320px' }, p.note) : ''),
       h('td', { style: 'font-size:12.5px' }, adr || h('span', { class: 'doux' }, '—'), h('div', { class: 'doux', style: 'font-size:12px' }, String(p.telephone || '').split(' / ')[0])),
       h('td', {}, choixEtape(p), quand ? h('div', { class: 'doux', style: 'font-size:11.5px;margin-top:3px' }, quand) : '', aRelancer(p) ? h('div', { style: 'color:var(--jaune);font-size:11.5px' }, 'À relancer') : ''),
-      h('td', { style: 'white-space:nowrap' }, actions, noteProspect(p)));
+      h('td', { style: 'white-space:nowrap' }, actions, adr ? petit('✉ Mail', () => fenetreMail(p, { restePlaces,
+          defaut: ['interesse', 'invite'].includes(s) ? 'inscription' : 'relance',
+          apres: async (t) => { if (t === 'relance' && s !== 'a_contacter') await maj(p, 'relance'); else if (t === 'relance') await maj(p, 'envoye'); else if (t === 'inscription') await maj(p, 'invite'); re(); } }), 'Choisir un mail et l’envoyer directement') : '', noteProspect(p)));
   };
   const ligneInscrit = (x) => {
     const fond = x.rang <= 50, e = etapeInscrit(x);
@@ -2102,6 +2186,8 @@ async function blocParcours(att, re) {
         x.site ? h('a', { href: x.site, target: '_blank', rel: 'noopener', class: 'doux', style: 'font-size:12px' }, 'site') : ''),
       h('td', {}, pastilleEtape(e, e === 'active' ? 'Espace activé' : e === 'valide' ? 'Validé' : 'Inscrit')),
       h('td', {}, boutonAcces(x, x.rang, re),
+        h('button', { class: 'btn-lien', style: 'font-size:12px;display:block;margin-top:4px', onclick: () => fenetreMail(x, { rang: x.rang, restePlaces, defaut: 'merci',
+          apres: async (t) => { if (t === 'merci' && x.statut === 'nouveau') await rpc('console_pro_attente_maj', { p_id: x.id, p_statut: 'contacte' }); re(); } }) }, '✉ Envoyer un mail'),
         x.statut === 'nouveau' && !x.acces_le ? h('a', { class: 'btn-lien', style: 'font-size:12px;display:inline-block;margin-top:4px', href: mailAttente(x, x.rang),
           onclick: async () => { await rpc('console_pro_attente_maj', { p_id: x.id, p_statut: 'contacte' }).catch(() => {}); setTimeout(re, 800); } }, 'mail de bienvenue') : '',
         h('input', { class: 'champ', style: 'display:block;margin-top:6px;padding:4px 8px;font-size:12px;max-width:220px', value: x.note || '', placeholder: 'Note…', maxlength: 500,
