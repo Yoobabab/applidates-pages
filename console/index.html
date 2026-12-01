@@ -393,7 +393,11 @@
   .apercu-mail tr:hover { background: none; }
   .case-ligne { width: 16px; height: 16px; accent-color: var(--creme); cursor: pointer; vertical-align: middle; }
   .ligne-cochee { background: color-mix(in srgb, var(--creme) 5%, transparent); }
-  .barre-groupe { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(980px, calc(100vw - 32px)); z-index: 40; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; background: var(--panneau); border: 1px solid var(--ligne2); border-radius: 12px; box-shadow: 0 10px 30px var(--ombre); }
+  .barre-groupe { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(980px, calc(100vw - 32px)); z-index: 40; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 16px; background: var(--creme); color: var(--fond); border: 0; border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.08); }
+  .barre-groupe .doux { color: inherit; opacity: .7; }
+  .barre-groupe .btn-contour { background: var(--fond); color: var(--creme); border-color: var(--fond); }
+  .barre-groupe .btn-contour:hover { opacity: .85; }
+  .barre-groupe .btn-lien { color: inherit; }
   .menu-flottant { position: fixed; z-index: 70; background: var(--panneau); border: 1px solid var(--ligne); border-radius: 10px; padding: 8px; min-width: 240px; box-shadow: 0 18px 40px var(--ombre); }
   .menu-flottant button { display: flex; align-items: center; gap: 9px; width: 100%; background: none; border: 0; color: var(--creme); padding: 8px 10px; border-radius: 7px; font-size: 13.5px; text-align: left; }
   .menu-flottant button:hover { background: var(--panneau2); }
