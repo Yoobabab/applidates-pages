@@ -1,4 +1,5 @@
-# Chaque nuit : événements à venir en France (DATAtourisme), publiés sur la branche « donnees »
+# Chaque nuit : événements à venir en France (DATAtourisme) et à Paris (agenda « Que faire à Paris » de la Ville,
+# licence ODbL), publiés sur la branche « donnees »
 # (réécrite à chaque fois en un seul commit, pour que le dépôt ne grossisse pas).
 # L'appli lit : https://raw.githubusercontent.com/Yoobabab/applidates-pages/donnees/evenements/v1/…
 name: Événements à venir
@@ -6,9 +7,14 @@ on:
   schedule:
     - cron: '30 4 * * *'
   workflow_dispatch:
+    inputs:
+      essai:
+        description: "Essai : trie et affiche les chiffres, sans rien publier"
+        type: boolean
+        default: false
   push:
     branches: [main]
-    paths: ['outils/evenements.py', 'outils/en-avant.json', '.github/workflows/evenements.yml']
+    paths: ['outils/evenements.py', 'outils/paris.py', 'outils/positions.py', 'outils/en-avant.json', '.github/workflows/evenements.yml']
 permissions:
   contents: write
 concurrency:
@@ -22,9 +28,24 @@ jobs:
       - uses: actions/checkout@v5
       - name: Télécharger le fichier du jour
         run: curl -sSL --fail --retry 3 -o /tmp/fma.csv "https://www.data.gouv.fr/api/1/datasets/r/2c6023f2-ffce-4c1a-9728-bdc020e463b5"
+      - name: Télécharger l'agenda de Paris
+        # Si la Ville ne répond pas : on reprend la liste de Paris publiée la veille (sans les jours passés).
+        run: |
+          CHAMPS="id%2Curl%2Ctitle%2Clead_text%2Coccurrences%2Caddress_name%2Caddress_street%2Caddress_zipcode%2Caddress_city%2Clat_lon%2Cprice_type%2Cqfap_tags"
+          if curl -sSL --fail --retry 3 -m 180 -o /tmp/paris.json "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/exports/json?select=${CHAMPS}&where=date_end%3E%3Dnow()" && python3 -c "import json; assert len(json.load(open('/tmp/paris.json'))) > 50"; then
+            echo "PARIS=/tmp/paris.json" >> "$GITHUB_ENV"
+          elif curl -sSL --fail -o /tmp/paris-veille.json "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/donnees/evenements/v1/paris-veille.json"; then
+            echo "::warning::Agenda de Paris injoignable : liste de la veille reprise."
+            echo "PARIS=/tmp/paris-veille.json" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Agenda de Paris injoignable et pas de liste de la veille : Paris sans événements cette nuit."
+          fi
       - name: Trier les événements
+        env:
+          ESSAI: ${{ inputs.essai && '1' || '' }}
         run: python3 outils/evenements.py /tmp/fma.csv /tmp/sortie
       - name: Publier sur la branche « donnees »
+        if: ${{ !inputs.essai }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

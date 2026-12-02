@@ -16,6 +16,7 @@ import re
 import sys
 import unicodedata
 
+import paris
 from positions import Departements, commune_et_code
 
 HORIZON_JOURS = 60
@@ -82,7 +83,8 @@ PAS_UNE_SORTIE = (r"\b(lectures?|bibliotheque|mediatheque|conferences?|causerie|
                   r"armistice|messe|culte|priere|don du sang|ludotheque|scolaire|guerre|familles?)\b")
 
 
-def genre(nom, categories):
+def genre_par_nom(nom):
+    """Ce que le nom dit : None = à écarter (enfants, conférence, stage…), '' = rien de spécial, sinon le genre."""
     texte = sans_accents(nom)
     if re.search(ENFANTS, texte) or re.search(PAS_UNE_SORTIE, texte):
         return None
@@ -91,6 +93,13 @@ def genre(nom, categories):
             if g == 'sport' and re.search(SPORT_PRATIQUE, texte):
                 return None
             return g
+    return ''
+
+
+def genre(nom, categories):
+    par_nom = genre_par_nom(nom)
+    if par_nom is None or par_nom:
+        return par_nom
     noms = {c.split('#')[-1] for c in categories.split('|') if c.startswith(CORE)}
     if noms & EXCLURE:
         return None
@@ -171,6 +180,36 @@ def construire(chemin_csv, aujourdhui):
     return tuiles, compte
 
 
+def ajouter_paris(tuiles, compte, chemin, aujourdhui):
+    """Ajoute l'agenda de la Ville de Paris (voir paris.py). Renvoie la liste ajoutée (vide si le fichier manque ou est abîmé)."""
+    if not chemin or not os.path.exists(chemin):
+        return []
+    fin = aujourdhui + dt.timedelta(days=HORIZON_JOURS)
+    try:
+        if chemin.endswith('veille.json'):
+            # Agenda injoignable cette nuit : on reprend la liste publiée la veille, sans les jours passés.
+            with open(chemin, encoding='utf-8') as f:
+                liste = [e for e in json.load(f) if isinstance(e, dict)]
+            for e in liste:
+                e['periodes'] = [[max(p[0], aujourdhui.isoformat()), p[1]] for p in e.get('periodes', []) if p[1] >= aujourdhui.isoformat()]
+            liste = [e for e in liste if e['periodes']]
+        else:
+            liste, _ = paris.lire(chemin, aujourdhui, fin, genre_par_nom, nettoyer, sans_accents, DUREE_MAX_JOURS)
+    except (OSError, ValueError, KeyError, TypeError) as erreur:
+        print(f'Agenda de Paris illisible ({erreur}) : ignoré.')
+        return []
+    # Un événement déjà donné par un office de tourisme au même endroit le même jour : gardé une fois.
+    deja = {(sans_accents(e['nom']), round(e['lat'], 3), round(e['lon'], 3)) for l in tuiles.values() for e in l}
+    ajoutes = []
+    for e in liste:
+        if (sans_accents(e['nom']), round(e['lat'], 3), round(e['lon'], 3)) in deja:
+            continue
+        tuiles.setdefault(tuile(e['lat'], e['lon']), []).append(e)
+        compte[e['genre']] = compte.get(e['genre'], 0) + 1
+        ajoutes.append(e)
+    return ajoutes
+
+
 def ajouter_en_avant(tuiles, chemin, aujourdhui):
     """Événements payés par leur organisateur : marqués « sponsorise » (affichés « Mis en avant »)."""
     if not os.path.exists(chemin):
@@ -209,7 +248,7 @@ def publier(tuiles, compte, dossier, aujourdhui, en_avant):
             json.dump(liste, f, ensure_ascii=False, separators=(',', ':'))
     index = {
         'maj': aujourdhui.isoformat(),
-        'source': 'DATAtourisme (licence ouverte Etalab 2.0)',
+        'source': 'DATAtourisme (licence ouverte Etalab 2.0) ; Que faire à Paris, Ville de Paris (licence ODbL)',
         'total': sum(len(l) for l in tuiles.values()),
         'en_avant': en_avant,
         'genres': compte,
@@ -224,10 +263,30 @@ if __name__ == '__main__':
     chemin, dossier = sys.argv[1], sys.argv[2]
     jour = dt.date.fromisoformat(sys.argv[3]) if len(sys.argv) > 3 else dt.date.today()
     t, c = construire(chemin, jour)
+    de_paris = ajouter_paris(t, c, os.environ.get('PARIS', ''), jour)
     ajouter_grands(t, c, os.path.join(os.path.dirname(__file__), 'grands-evenements.json'), jour)
     n = ajouter_en_avant(t, os.path.join(os.path.dirname(__file__), 'en-avant.json'), jour)
     i = publier(t, c, dossier, jour, n)
     if i['total'] < 1000:
         # Garde-fou : un fichier source vide ou cassé ne doit pas effacer les événements publiés.
         sys.exit(f"Trop peu d'événements ({i['total']}) : rien n'est publié.")
+    # La liste de Paris est aussi rangée à part : reprise la nuit suivante si l'agenda de la Ville ne répond pas.
+    with open(os.path.join(dossier, 'evenements', 'v1', 'paris-veille.json'), 'w', encoding='utf-8') as f:
+        json.dump(de_paris, f, ensure_ascii=False, separators=(',', ':'))
+    i['paris'] = len(de_paris)
     print(json.dumps({k: v for k, v in i.items() if k != 'tuiles'}, ensure_ascii=False, indent=1))
+    if os.environ.get('ESSAI'):
+        par_jour, par_genre = {}, {}
+        for e in de_paris:
+            par_genre[e['genre']] = par_genre.get(e['genre'], 0) + 1
+            for a, b in e['periodes']:
+                d = dt.date.fromisoformat(a)
+                while d <= dt.date.fromisoformat(b):
+                    par_jour[d.isoformat()] = par_jour.get(d.isoformat(), 0) + 1
+                    d += dt.timedelta(days=1)
+        print('PARIS par genre :', json.dumps(par_genre, ensure_ascii=False))
+        print('PARIS par jour (14 premiers) :', json.dumps(dict(sorted(par_jour.items())[:14])))
+        tuile_paris = os.path.join(dossier, 'evenements', 'v1', '48_2.json')
+        print('Tuile 48_2 :', os.path.getsize(tuile_paris) if os.path.exists(tuile_paris) else 0, 'octets')
+        for e in de_paris[:: max(1, len(de_paris) // 40)]:
+            print('  ·', json.dumps({k: e[k] for k in ('nom', 'genre', 'commune', 'adresse', 'periodes', 'description', 'heure') if k in e}, ensure_ascii=False)[:420])
