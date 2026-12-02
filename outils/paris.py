@@ -44,13 +44,19 @@ def genre_par_etiquettes(etiquettes):
 
 
 def commune(ville, code_postal):
-    """« Paris », « 75004 » → « Paris 4e » ; ailleurs, la ville telle quelle."""
-    m = re.fullmatch(r'75(0|1)(\d\d)', code_postal or '')
-    if m and (ville or 'Paris').strip().lower() == 'paris':
+    """« Paris » ou « Paris 05 », « 75005 » → « Paris 5e » ; ailleurs, la ville telle quelle."""
+    m = re.fullmatch(r'75(0|1)(\d\d)', (code_postal or '').strip())
+    if m:
         n = int(m.group(2))
         if 1 <= n <= 20:
             return f'Paris {n}{"er" if n == 1 else "e"}'
     return (ville or '').strip()
+
+
+# Pas une sortie à proposer, même rangé « concert » ou « spectacle » : jeux-concours, initiations, visites, estimations…
+PAS_UNE_SORTIE = r"\b(gagnez|jeu[- ]concours|concours|initiation|demonstration|visite|estimation|inscriptions?|appel a|portes ouvertes|masterclass|repetition publique|audition|scene ouverte)\b"
+# Lieux de quartier (animations d'associations, de bibliothèques, d'écoles) : pas ce qu'on cherche pour un date.
+PAS_UNE_SALLE = r"\b(bibliotheque|mediatheque|maison de la vie associative|mvac|kiosque citoyen|paris anim|ehpad|hopital|ecole (maternelle|elementaire|primaire)|college|lycee|centre social|maison des associations|mairie)\b"
 
 
 def jours_et_heures(occurrences, debut, fin):
@@ -83,11 +89,6 @@ def periodes_depuis(jours):
     return periodes
 
 
-def texte_heure(hhmm):
-    h, m = hhmm.split(':')
-    return f'{int(h)} h' + ('' if m == '00' else f' {m}')
-
-
 def lire(chemin, debut, fin, genre_par_nom, nettoyer, sans_accents, duree_max):
     """Événements de l'agenda au format des tuiles. `genre_par_nom(nom)` = les règles communes du robot
     (None : à écarter ; '' : rien de spécial ; sinon le genre que le nom annonce)."""
@@ -108,8 +109,12 @@ def lire(chemin, debut, fin, genre_par_nom, nettoyer, sans_accents, duree_max):
         if not nom or not (LAT[0] <= lat <= LAT[1] and LON[0] <= lon <= LON[1]):
             continue
         par_nom = genre_par_nom(nom)
-        if par_nom is None:
+        salle = nettoyer(fiche.get('address_name'), 60)
+        rue = nettoyer(fiche.get('address_street'), 70)
+        if par_nom is None or re.search(PAS_UNE_SORTIE, sans_accents(nom)) or re.search(PAS_UNE_SALLE, sans_accents(salle)):
             continue
+        if not salle and not rue:
+            continue  # sans adresse, on ne sait pas où envoyer les gens
         etiquettes = [e.strip() for e in re.split(r'[;,]', fiche.get('qfap_tags') or '') if e.strip()]
         # Le sport de l'agenda, c'est du sport à pratiquer : gardé seulement si le nom annonce un match à regarder.
         g = par_nom if par_nom and not (set(etiquettes) & PAS_POUR_NOUS) else genre_par_etiquettes(etiquettes)
@@ -126,14 +131,15 @@ def lire(chemin, debut, fin, genre_par_nom, nettoyer, sans_accents, duree_max):
         if cle in vus:
             continue
         vus.add(cle)
-        salle = nettoyer(fiche.get('address_name'), 60)
-        rue = nettoyer(fiche.get('address_street'), 70)
+        # Une expo ouverte presque tous les jours de la fenêtre : une offre permanente (elle a ses semaines de 6 jours).
+        if g == 'expo' and len(gardes) > duree_max:
+            continue
         heure = collections.Counter(gardes.values()).most_common(1)[0][0]
         autres = {j: h for j, h in gardes.items() if h != heure}
         resume = nettoyer(re.sub(r'<[^>]+>', ' ', fiche.get('lead_text') or ''), 150)
-        # L'heure et la salle en tête de la description : lues telles quelles par toutes les versions de l'appli.
-        quand = f'Le plus souvent à {texte_heure(heure)}' if autres else texte_heure(heure)
-        entete = ' · '.join(x for x in [quand, salle if salle and sans_accents(salle) not in sans_accents(nom) else ''] if x)
+        # La salle en tête de la description. L'heure, elle, est donnée à part (« heure », « heures ») : les versions de
+        # l'appli qui ne la lisent pas encore placent l'événement comme les autres, sans annoncer une heure qu'elles ne suivent pas.
+        entete = salle if salle and sans_accents(salle) not in sans_accents(nom) else ''
         evenement = {
             'id': f"qfap-{str(fiche.get('id') or '')[:30] or f'{lat:.4f},{lon:.4f}'}",
             'nom': nom,
@@ -143,9 +149,12 @@ def lire(chemin, debut, fin, genre_par_nom, nettoyer, sans_accents, duree_max):
             'commune': nettoyer(commune(fiche.get('address_city'), fiche.get('address_zipcode')), 60),
             'adresse': nettoyer(', '.join(x for x in [salle, rue] if x), 120),
             'periodes': periodes,
-            'description': nettoyer(f'{entete}. {resume}' if resume else entete, 240),
-            'heure': heure,
+            'description': nettoyer('. '.join(x for x in [entete, resume] if x), 240),
         }
+        # « 00:00 » = heure pas renseignée dans l'agenda.
+        if heure != '00:00':
+            evenement['heure'] = heure
+        autres = {j: h for j, h in autres.items() if h != '00:00'}
         if autres:
             evenement['heures'] = autres
         if (fiche.get('price_type') or '').strip().lower() == 'gratuit':

@@ -286,7 +286,12 @@ if __name__ == '__main__':
                     d += dt.timedelta(days=1)
         print('PARIS par genre :', json.dumps(par_genre, ensure_ascii=False))
         print('PARIS par jour (14 premiers) :', json.dumps(dict(sorted(par_jour.items())[:14])))
+        salles = {}
+        for e in de_paris:
+            salles[e['adresse'].split(',')[0]] = salles.get(e['adresse'].split(',')[0], 0) + 1
+        print('PARIS salles :', json.dumps(dict(sorted(salles.items(), key=lambda x: -x[1])[:60]), ensure_ascii=False))
+        print('PARIS heures :', json.dumps(dict(sorted({h: sum(1 for e in de_paris if e.get('heure', '?')[:2] == h) for h in sorted({e.get('heure', '?')[:2] for e in de_paris})}.items()))))
         tuile_paris = os.path.join(dossier, 'evenements', 'v1', '48_2.json')
         print('Tuile 48_2 :', os.path.getsize(tuile_paris) if os.path.exists(tuile_paris) else 0, 'octets')
-        for e in de_paris[:: max(1, len(de_paris) // 40)]:
+        for e in de_paris[:: max(1, len(de_paris) // 25)]:
             print('  ·', json.dumps({k: e[k] for k in ('nom', 'genre', 'commune', 'adresse', 'periodes', 'description', 'heure') if k in e}, ensure_ascii=False)[:420])
