@@ -16,6 +16,8 @@ import re
 import sys
 import unicodedata
 
+from positions import Departements, commune_et_code
+
 HORIZON_JOURS = 60
 # Au-delà, c'est une offre permanente (visite, atelier toute l'année), pas un événement.
 DUREE_MAX_JOURS = 21
@@ -114,6 +116,7 @@ def tuile(lat, lon):
 
 
 def construire(chemin_csv, aujourdhui):
+    deps = Departements().lire_csv(chemin_csv)
     debut = aujourdhui
     fin = aujourdhui + dt.timedelta(days=HORIZON_JOURS)
     csv.field_size_limit(10**9)
@@ -140,11 +143,14 @@ def construire(chemin_csv, aujourdhui):
                 continue
             ident = (ligne.get('URI_ID_du_POI') or '').rsplit('/', 1)[-1][:40] or f'{lat:.4f},{lon:.4f},{nom}'
             # Même événement publié par deux offices de tourisme : on le garde une fois.
+            cp, commune = commune_et_code(ligne.get('Code_postal_et_commune'))
+            # Position ailleurs que dans le département du code postal (« Marché de Noël de Flers » posé à Paris) : écarté.
+            if not deps.coherent(cp, lat, lon):
+                continue
             cle = (sans_accents(nom), round(lat, 3), round(lon, 3), periodes[0][0])
             if cle in vus:
                 continue
             vus.add(cle)
-            cp, _, commune = (ligne.get('Code_postal_et_commune') or '').partition('#')
             evenement = {
                 'id': ident,
                 'nom': nom,
@@ -161,6 +167,7 @@ def construire(chemin_csv, aujourdhui):
                 evenement['lien'] = lien
             tuiles.setdefault(tuile(lat, lon), []).append(evenement)
             compte[g] = compte.get(g, 0) + 1
+    print(f'Positions hors de leur département : {deps.ecartes} événements écartés')
     return tuiles, compte
 
 
