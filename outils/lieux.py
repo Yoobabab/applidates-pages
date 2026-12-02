@@ -123,6 +123,29 @@ def rubrique(t):
     return None
 
 
+def sorte(court):
+    """Sorte d'un lieu de la sélection (étiquettes abrégées) : escalade, bowling, lancer de hache…"""
+    return court.get('sp') or court.get('le') or court.get('am') or court.get('to') or court.get('cr') or ''
+
+
+def choisir(liste, n):
+    """Les n lieux gardés d'une rubrique dans un carré : d'abord un de chaque sorte, puis les plus sûrs.
+
+    Avant (2 déc. 2026), on prenait les 5 premiers avec horaires : dans un carré de Paris, 5 escape games,
+    et jamais le lancer de hache ni le stand de tir, donc rien d'insolite pour qui cherche depuis la banlieue.
+    """
+    # Ceux qui ont des horaires puis une adresse passent devant (plus sûrs pour un programme).
+    liste.sort(key=lambda l: (not l[3].get('oh'), not l[3].get('st'), l[0]))
+    premiers, sortes = [], set()
+    for l in liste:
+        s = sorte(l[3])
+        if s not in sortes and len(premiers) < max(n, 10):
+            sortes.add(s)
+            premiers.append(l)
+    pris = {l[0] for l in premiers}
+    return premiers + [l for l in liste if l[0] not in pris][: max(0, n - len(premiers))]
+
+
 class Compteur(osmium.SimpleHandler):
     def __init__(self):
         super().__init__()
@@ -193,9 +216,7 @@ def main():
     for cle, par_rubrique in c.selection.items():
         garde = []
         for r, liste in par_rubrique.items():
-            # Ceux qui ont des horaires puis une adresse passent devant (plus sûrs pour un programme).
-            liste.sort(key=lambda l: (not l[3].get('oh'), not l[3].get('st'), l[0]))
-            garde += liste[: SELECTION.get(r, SELECTION_AUTRES)]
+            garde += choisir(liste, SELECTION.get(r, SELECTION_AUTRES))
         os.makedirs(os.path.join(sortie, 'r'), exist_ok=True)
         with open(os.path.join(sortie, f'{cle}.json'), 'w', encoding='utf-8') as f:
             json.dump(garde, f, ensure_ascii=False, separators=(',', ':'))

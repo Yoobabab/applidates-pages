@@ -18,6 +18,8 @@ import re
 import sys
 import unicodedata
 
+from positions import Departements, commune_et_code
+
 CORE = 'https://www.datatourisme.fr/ontology/core#'
 
 # Le nom d'abord (sans accents, minuscules) : c'est lui qui dit le mieux ce qu'on va faire.
@@ -102,6 +104,8 @@ FAUX_AMIS = {
     # Stands de tir des clubs : réservés aux licenciés.
     'tir': r"\b(club|association|federation|ligue|societe de tir|gendarmerie|police|militaire)\b",
     'usine': r"\b(magasin|boutique|outlet|restaurant|zone|parc d.activites|depot)\b",
+    # Observatoire = les étoiles. Un observatoire d'oiseaux, du paysage ou de l'économie n'en est pas un.
+    'observatoire': r"\b(ornitholog|oiseaux|faune|avifaune|de la nature|du paysage|photographique|economique|de l.habitat|des metiers|du patrimoine)",
 }
 
 ENFANTS = r"\b(jeune public|enfants?|tout[- ]petits|bebes?|p.tits|kids|anniversaire enfant)\b"
@@ -138,6 +142,8 @@ def genre(nom, categories):
     for g, motif in PAR_MOTS:
         if re.search(motif, texte):
             if g in FAUX_AMIS and re.search(FAUX_AMIS[g], texte):
+                if g == 'observatoire':
+                    continue  # un observatoire d'oiseaux reste un coin de nature, s'il est rangé comme tel
                 return None
             # « Domaine » ou « château » seuls ne suffisent pas : il faut que ce soit un lieu qui fait déguster.
             if g == 'winery' and not (noms & {'TastingProvider', 'Tasting', 'Producer', 'LocalProductsShop'}) and not re.search(r'degustation|caveau|cave|vigneron|vignoble', texte):
@@ -153,7 +159,7 @@ def genre(nom, categories):
     return None
 
 
-def lire(chemin, sortie, vus, compte):
+def lire(chemin, sortie, vus, compte, deps):
     csv.field_size_limit(10**9)
     with open(chemin, encoding='utf-8', newline='') as f:
         for ligne in csv.DictReader(f):
@@ -171,11 +177,14 @@ def lire(chemin, sortie, vus, compte):
             if not g:
                 continue
             # Même lieu publié par deux offices de tourisme, ou présent dans les deux fichiers : gardé une fois.
+            cp, commune = commune_et_code(ligne.get('Code_postal_et_commune'))
+            # Position ailleurs que dans le département du code postal (un poney-club de Haute-Saône posé à Paris) : écarté.
+            if not deps.coherent(cp, lat, lon):
+                continue
             cle = (sans_accents(nom), round(lat, 3), round(lon, 3))
             if cle in vus:
                 continue
             vus.add(cle)
-            _, _, commune = (ligne.get('Code_postal_et_commune') or '').partition('#')
             lieu = {
                 'id': (ligne.get('URI_ID_du_POI') or '').rsplit('/', 1)[-1][:40] or f'{lat:.4f}_{lon:.4f}',
                 'n': nom,
@@ -200,8 +209,12 @@ def lire(chemin, sortie, vus, compte):
 def main():
     dossier, fichiers = sys.argv[1], sys.argv[2:]
     carres, vus, compte = {}, set(), {}
+    deps = Departements()
     for chemin in fichiers:
-        lire(chemin, carres, vus, compte)
+        deps.lire_csv(chemin)
+    for chemin in fichiers:
+        lire(chemin, carres, vus, compte, deps)
+    print(f'Positions hors de leur département : {deps.ecartes} lieux écartés')
     total = sum(compte.values())
     if total < 5000:
         # Garde-fou : un fichier source vide ou cassé ne publie rien (l'appli garde alors OpenStreetMap seul).
