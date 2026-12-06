@@ -1,5 +1,5 @@
-# Chaque nuit : événements à venir en France (DATAtourisme) et à Paris (agenda « Que faire à Paris » de la Ville,
-# licence ODbL), publiés sur la branche « donnees »
+# Chaque nuit : événements à venir en France (DATAtourisme, agendas publics OpenAgenda) et à Paris (agenda
+# « Que faire à Paris » de la Ville, licence ODbL), publiés sur la branche « donnees »
 # (réécrite à chaque fois en un seul commit, pour que le dépôt ne grossisse pas).
 # L'appli lit : https://raw.githubusercontent.com/Yoobabab/applidates-pages/donnees/evenements/v1/…
 name: Événements à venir
@@ -14,7 +14,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ['outils/evenements.py', 'outils/paris.py', 'outils/positions.py', 'outils/en-avant.json', '.github/workflows/evenements.yml']
+    paths: ['outils/evenements.py', 'outils/paris.py', 'outils/openagenda.py', 'outils/positions.py', 'outils/en-avant.json', '.github/workflows/evenements.yml']
 permissions:
   contents: write
 concurrency:
@@ -39,6 +39,24 @@ jobs:
             echo "PARIS=/tmp/paris-veille.json" >> "$GITHUB_ENV"
           else
             echo "::warning::Agenda de Paris injoignable et pas de liste de la veille : Paris sans événements cette nuit."
+          fi
+      - name: Télécharger les agendas OpenAgenda
+        # Agendas publics de toute la France (villes, salles, Shotgun…), 60 prochains jours, champs utiles seulement.
+        # Si le service ne répond pas : on reprend la liste publiée la veille (sans les jours passés).
+        run: |
+          CHAMPS="uid,canonicalurl,title_fr,description_fr,conditions_fr,keywords_fr,timings,location_coordinates,location_name,location_address,location_city,location_postalcode,status,attendancemode,age_max,originagenda_title"
+          FIN=$(date -u -d '+60 days' +%F); DEBUT=$(date -u +%F)
+          OU="firstdate_begin <= '${FIN}' and lastdate_end >= '${DEBUT}' and location_countrycode = 'FR'"
+          if curl -sSL --fail --retry 3 -m 300 -G -o /tmp/openagenda.json \
+               --data-urlencode "select=${CHAMPS}" --data-urlencode "where=${OU}" \
+               "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda/exports/json" \
+             && python3 -c "import json; assert len(json.load(open('/tmp/openagenda.json'))) > 1000"; then
+            echo "OPENAGENDA=/tmp/openagenda.json" >> "$GITHUB_ENV"
+            ls -la /tmp/openagenda.json
+          else
+            echo "::warning::OpenAgenda injoignable : pas de nouveaux événements OpenAgenda cette nuit (liste de la veille reprise)."
+            curl -sSL --fail -o /tmp/openagenda-veille.json "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/donnees/evenements/v1/openagenda-veille.json" \
+              && echo "OPENAGENDA_VEILLE=/tmp/openagenda-veille.json" >> "$GITHUB_ENV" || true
           fi
       - name: Trier les événements
         env:
