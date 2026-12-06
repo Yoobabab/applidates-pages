@@ -92,6 +92,9 @@ def main():
                     if not act:
                         continue
                 elif mode == 'sorties':
+                    # Ce qui est déjà une activité (domaine, spa, bowling…) reste dans l'autre liste.
+                    if len(nom) >= 3 and genre(nom, l.get('Categories_de_POI')) in ACTIVITES:
+                        continue
                     for c in (l.get('Categories_de_POI') or '').split('|'):
                         COMPTE_CATS[c.split('#')[-1]] += 1
                     act = genre_sortie(nom, l.get('Categories_de_POI')) if len(nom) >= 3 else None

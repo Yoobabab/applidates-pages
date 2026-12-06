@@ -54,22 +54,29 @@ def trouver(site):
 
 
 def main():
+    import os
+    import socket
+    socket.setdefaulttimeout(6)
     with open(sys.argv[1], encoding='utf-8-sig') as f:
         lignes = list(csv.DictReader(f, delimiter=';'))
-    with cf.ThreadPoolExecutor(24) as ex:
-        res = list(ex.map(lambda l: trouver(l['Site']), lignes))
-    for l, (m, t) in zip(lignes, res):
+    # Un même site n'est lu qu'une fois ; 25 minutes au plus en tout (les sites trop lents restent sans e-mail).
+    sites = sorted({l['Site'] for l in lignes if l['Site'] and not l['E-mail']})
+    ex = cf.ThreadPoolExecutor(64)
+    futurs = {ex.submit(trouver, s): s for s in sites}
+    fini, _ = cf.wait(futurs, timeout=int(os.environ.get('DUREE_MAX', '1500')))
+    trouve = {futurs[f]: f.result() for f in fini if not f.exception()}
+    print(len(fini), 'sites lus sur', len(sites))
+    for l in lignes:
+        m, t = trouve.get(l['Site'], ('', ''))
         l['E-mail'] = l['E-mail'] or m
         l['Téléphone'] = l['Téléphone'] or t
     with open(sys.argv[2], 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(lignes[0].keys()), delimiter=';')
         w.writeheader()
         w.writerows(lignes)
-    import base64, gzip
-    print(sum(1 for l in lignes if l['E-mail']), 'e-mails,', sum(1 for l in lignes if l['Téléphone']), 'téléphones sur', len(lignes))
-    print('DEBUT_CSV')
-    print(base64.b64encode(gzip.compress(open(sys.argv[2], 'rb').read())).decode())
-    print('FIN_CSV')
+    print(sum(1 for l in lignes if l['E-mail']), 'e-mails,', sum(1 for l in lignes if l['Téléphone']), 'téléphones sur', len(lignes), flush=True)
+    sys.stdout.flush()
+    os._exit(0)  # sans attendre les sites qui traînent encore
 
 
 if __name__ == '__main__':
