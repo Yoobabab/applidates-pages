@@ -62,5 +62,5 @@ jobs:
           openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/res.tgz -out /tmp/sortie/res.enc -pass file:/tmp/k
           openssl pkeyutl -encrypt -pubin -inkey $GITHUB_WORKSPACE/outils/campagne/cle-publique.pem -in /tmp/k -out /tmp/sortie/k.enc
           rm -f /tmp/k /tmp/res.tgz
-          cd /tmp/sortie && git init -q -b tmp-campagne && git add . && git -c user.name=robot -c user.email=robot@tikette.fr commit -qm "Campagne chiffrée (temporaire) [skip ci]"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-campagne
+          cd /tmp/sortie && git init -q -b tmp-campagne-${{ github.run_id }} && git add . && git -c user.name=robot -c user.email=robot@tikette.fr commit -qm "Campagne chiffrée (temporaire) [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-campagne-${{ github.run_id }}
