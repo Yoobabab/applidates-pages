@@ -108,6 +108,14 @@ FAUX_AMIS = {
     'observatoire': r"\b(ornitholog|oiseaux|faune|avifaune|de la nature|du paysage|photographique|economique|de l.habitat|des metiers|du patrimoine)",
 }
 
+# Faux amis qui ne sont pas à écarter : on essaie le genre suivant (contrôle Rhône-Alpes, 6 déc. 2026 :
+# « Via ferrata de la Grotte à Carret » rangé « Grotte, gouffre », « Ancienne manufacture de coton » (un quartier
+# d'Annecy) rangé « Visite d'usine »).
+GENRE_SUIVANT = {
+    'grotte': r"\b(escalade|voies?|via ferrata|parcours|orientation|sentier|randonnee|chemin|circuit|boucle)\b",
+    'usine': r"\b(ancienne?s?|quartier|cheminee|vestiges?|friche|patrimoine industriel|histoire)\b",
+}
+
 ENFANTS = r"\b(jeune public|enfants?|tout[- ]petits|bebes?|p.tits|kids|anniversaire enfant)\b"
 
 
@@ -141,6 +149,8 @@ def genre(nom, categories):
         return None
     for g, motif in PAR_MOTS:
         if re.search(motif, texte):
+            if g in GENRE_SUIVANT and re.search(GENRE_SUIVANT[g], texte):
+                continue
             if g in FAUX_AMIS and re.search(FAUX_AMIS[g], texte):
                 if g == 'observatoire':
                     continue  # un observatoire d'oiseaux reste un coin de nature, s'il est rangé comme tel
