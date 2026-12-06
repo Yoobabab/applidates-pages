@@ -41,7 +41,7 @@ PAR_CATEGORIE = [
 PAR_MOTS = [
     # Sport à regarder (tous sports, demande de Greg, 6 nov. 2026) ; les « SportsEvent » seuls restent écartés.
     ('sport', r"\b(match(s)? (de |d.)?(rugby|handball|hand|basket(ball)?|volley(ball)?|hockey|football|foot|water-polo)|rencontre (de |d.)?(rugby|handball|basket|volley|hockey)|courses? (camarguaises?|landaises?|hippiques?|de trot|de galop|de taureaux)|reunion hippique|hippodrome|gala de boxe|combats? de (boxe|mma|catch)|meeting d.athletisme|jumping|concours (de saut d.obstacles|hippique|complet)|tournoi (international )?de (tennis|rugby|basket|volley|handball|padel)|open de tennis|championnat de france|coupe de france|catch|roller derby|joutes? nautiques?|joutes languedociennes|pelote basque|cesta punta|top 14|pro d2|starligue|betclic elite|ligue magnus)\b"),
-    ('auto', r"\b(voitures?|automobiles?|salon auto|bourse auto|moto(s|rs)?|tuning|car ?meet|rassemblement (de |d.)?(vehicules|voitures|motos|vespa|2cv|youngtimers?|americaines?)|retromobile|salon de l.auto|rallye auto|vehicules anciens|belles mecaniques|us cars?)\b"),
+    ('auto', r"\b(voitures?|automobiles?|salon auto|bourse auto|motos?|tuning|car ?meet|rassemblement (de |d.)?(vehicules|voitures|motos|vespa|2cv|youngtimers?|americaines?)|retromobile|salon de l.auto|rallye auto|vehicules anciens|belles mecaniques|us cars?)\b"),
     ('fete', r"\b(fete foraine|foire|feria|bodega|abrivado|bandido|fete votive|fete du village|carnaval|corso|fete locale|fete patronale|fete de la (biere|musique)|festivites|guinguette|bal\b)"),
     ('concert', r"\b(concerts?|festival|dj set|live music|musique live|orchestre)\b"),
     ('marche', r"\b(brocantes?|vide[- ]greniers?|marche de noel|marche nocturne|puces|bourse aux)\b"),

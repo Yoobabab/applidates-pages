@@ -30,6 +30,11 @@ PAR_MOTS_CLES = [
     ('expo', r"\b(expositions?|expo|vernissage|photographie|art contemporain|peinture|sculpture)\b"),
 ]
 
+# Pas une sortie, même publié par une salle : forums emploi, salons des métiers, réunions d'information…
+PAS_UNE_SORTIE_OA = r"\b(metiers?|emploi|recrutement|job ?dating|forum|salon de l.etudiant|orientation|reunion d.information|webinaire|permanence|benevol\w*)\b"
+# Public jeune, dit dans les mots-clés ou la description (le nom ne le dit pas toujours : « Griff et les Fabuloptères »).
+JEUNE_PUBLIC = r"\b(jeune public|tout public des \d|des \d ans|a partir de [1-9] ans|scolaires?|enfants?|famille|petite enfance|creche|maternelle)\b"
+
 # OpenAgenda : 1 programmé, 2 reprogrammé, 3 en ligne, 4 reporté, 5 complet, 6 annulé.
 STATUTS_GARDES = {1, 2, 5}
 SUR_PLACE = 1
@@ -60,11 +65,16 @@ def liste(valeur):
 
 
 def genre_par_mots_cles(mots, sans_accents):
+    """Le genre le plus cité par les mots-clés (à égalité, l'ordre de PAR_MOTS_CLES) : « Théâtre, musique » = spectacle."""
     texte = sans_accents(' '.join(m for m in mots if isinstance(m, str)))
+    meilleur, score = None, 0
     for g, motif in PAR_MOTS_CLES:
-        if re.search(motif, texte):
-            return g
-    return None
+        n = len(re.findall(motif, texte))
+        if g == 'spectacle':
+            n *= 2  # « théâtre » ou « danse » dit plus que « musique », souvent là pour la bande-son
+        if n > score:
+            meilleur, score = g, n
+    return meilleur
 
 
 def jours_et_heures(timings, debut, fin):
@@ -128,8 +138,16 @@ def lire(chemin, debut, fin, genre_par_nom, nettoyer, sans_accents, duree_max, p
         if deps is not None and cp and not deps.coherent(cp, lat, lon):
             ecartes['position hors du département'] += 1
             continue
-        g = par_nom or genre_par_mots_cles(liste(fiche.get('keywords_fr')), sans_accents) \
-            or genre_par_mots_cles([nom, fiche.get('description_fr') or ''], sans_accents)
+        mots = [m for m in liste(fiche.get('keywords_fr')) if isinstance(m, str)]
+        if re.search(PAS_UNE_SORTIE_OA, sans_accents(' '.join([nom, *mots]))) or re.search(pas_une_sortie, sans_accents(' '.join(mots))):
+            ecartes['pas une sortie'] += 1
+            continue
+        if re.search(JEUNE_PUBLIC, sans_accents(' '.join([*mots, fiche.get('description_fr') or '']))):
+            ecartes['enfants'] += 1
+            continue
+        # Le nom d'abord (« Happy Apocalypse | Théâtre »), puis les mots-clés, puis la description.
+        g = par_nom or genre_par_mots_cles([nom], sans_accents) or genre_par_mots_cles(mots, sans_accents) \
+            or genre_par_mots_cles([fiche.get('description_fr') or ''], sans_accents)
         if not g:
             ecartes['genre inconnu'] += 1
             continue
