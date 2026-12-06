@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hhJweKjqfMVh9KoOokGQvpWS5+tVImUMznFPgKuI6dk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fAa3ngIR3YivZTADjdGkhqWxf26ofP5kQoGDkKkLlEw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -384,6 +384,17 @@
   .copie:hover { background: var(--panneau2); color: var(--creme); }
   .copie.fait { opacity: 1; color: var(--vert); }
   .actions-ligne { display: flex; align-items: center; gap: 8px; justify-content: flex-end; white-space: nowrap; }
+  .zone-acts { position: relative; }
+  .btn-acts { width: auto; padding: 7px 12px; font-size: 13px; cursor: pointer; text-align: left; }
+  .btn-acts.actif { border-color: var(--creme); font-weight: 700; }
+  .panneau-acts { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: min(640px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; background: var(--panneau); border: 1px solid var(--ligne); border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.18); padding: 14px 16px 0; }
+  .groupe-acts { margin-bottom: 12px; }
+  .tete-acts { display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 13px; margin-bottom: 6px; cursor: pointer; }
+  .tete-acts .doux, .grille-acts .doux { font-size: 11.5px; font-family: var(--mono); margin-left: auto; }
+  .grille-acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 14px; padding-left: 22px; }
+  .grille-acts label { display: flex; gap: 7px; align-items: center; font-size: 13px; cursor: pointer; padding: 3px 0; }
+  .pied-acts { position: sticky; bottom: 0; display: flex; gap: 8px; align-items: center; background: var(--panneau); border-top: 1px solid var(--ligne); padding: 10px 0 12px; margin-top: 4px; }
+  .pied-acts .btn, .pied-acts .btn-contour { padding: 7px 14px; font-size: 13px; }
   .btn-plus { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--ligne); background: none; color: var(--creme); font-size: 16px; line-height: 1; cursor: pointer; }
   .btn-plus:hover { background: var(--panneau2); }
   .tag-prio { color: var(--rouge); font-size: 10.5px; margin-left: 6px; font-weight: 700; letter-spacing: .3px; }
@@ -2033,9 +2044,56 @@ const ETAPES_PROSPECT = { a_contacter: 'À contacter', envoye: 'Mail envoyé', r
 const COULEUR_ETAPE = { a_contacter: ['#F1F1F1', '#777'], envoye: ['#EEF2FF', '#3949AB'], relance: ['#EEF2FF', '#3949AB'], appele: ['#EEF2FF', '#3949AB'],
   interesse: ['#FFF0F5', '#C2185B'], invite: ['#FFF0F5', '#C2185B'], inscrit: ['#FFF4D6', '#8A6100'], valide: ['#FFF4D6', '#8A6100'], active: ['#E7F7EE', '#1B7A43'], non: ['#F1F1F1', '#999'] };
 const selectionParcours = new Set();
-function garderVue() { try { localStorage.setItem('console-partenaires-vue', JSON.stringify({ tri: filtreParcours.tri, par: filtreParcours.par, premiere: filtreParcours.premiere })); } catch (e) {} }
-let filtreParcours = { etape: '', q: '', dep: '', act: '', prio: false, mail: true, tri: 'etape', par: 50 }, pageParcours = 0;
-try { const g = JSON.parse(localStorage.getItem('console-partenaires-vue') || '{}'); if (g.tri) filtreParcours.tri = g.tri; if (g.par) filtreParcours.par = g.par; if (g.premiere !== undefined) filtreParcours.premiere = g.premiere; } catch (e) {}
+// Familles d'activités pour le filtre à cocher (Greg, 6 déc. 2026). Une activité inconnue tombe dans « Autres ».
+const FAMILLES_ACTIVITES = [
+  ['Jeux en salle', /escape|laser|bowling|réalité virtuelle|hache|trampoline|mini-golf|labyrinthe|tir|paintball|karting|patinoire|billard|quiz/i],
+  ['Sensations et plein air', /escalade|accrobranche|via ferrata|rafting|canyoning|canoë|kayak|paddle|voile|plongée|nautique|montgolfière|parapente|ulm|chute libre|vélorail|vélo|golf|équitation|bateau|croisière/i],
+  ['Détente', /spa|bien-être|massage|hammam/i],
+  ['Dégustation', /domaine|dégustation|brasserie|distillerie|cave|vin/i],
+  ['Ateliers et savoir-faire', /atelier|cours|savoir-faire|ferme|cueillette/i],
+  ['Sorties et spectacles', /cabaret|spectacle|théâtre|concert|parc|aquarium|grotte|observatoire|planétarium|insolite|zoo/i],
+  ['Restos et bars', /resto|restaurant|bar\b|bars|café/i],
+];
+function familleActivite(a) { const f = FAMILLES_ACTIVITES.find(([, re]) => re.test(a)); return f ? f[0] : 'Autres'; }
+// Bouton « Activités » : liste à cocher, regroupée par famille, avec le nombre d'entreprises.
+function choixActivites(acts, compte, choisies, changer) {
+  const panneau = h('div', { class: 'panneau-acts', hidden: true });
+  const libelle = () => choisies.length ? `Activités · ${choisies.length} cochée${choisies.length > 1 ? 's' : ''}` : 'Toutes les activités';
+  const bouton = h('button', { class: 'champ btn-acts' + (choisies.length ? ' actif' : ''), type: 'button', onclick: (e) => { e.stopPropagation(); if (panneau.hidden) panneau.hidden = false; else { panneau.hidden = true; appliquer(); } } }, libelle(), ' ▾');
+  const sel = new Set(choisies);
+  const appliquer = () => changer([...sel].sort((a, b) => a.localeCompare(b, 'fr')));
+  const groupes = {};
+  acts.forEach((a) => { (groupes[familleActivite(a)] ||= []).push(a); });
+  const ordre = [...FAMILLES_ACTIVITES.map(([n]) => n), 'Autres'].filter((n) => groupes[n]);
+  const cases = [];
+  ordre.forEach((nom) => {
+    const liste = groupes[nom].sort((a, b) => (compte[b] || 0) - (compte[a] || 0) || a.localeCompare(b, 'fr'));
+    const tete = h('input', { type: 'checkbox', checked: liste.every((a) => sel.has(a)), onchange: (e) => { liste.forEach((a) => e.target.checked ? sel.add(a) : sel.delete(a)); maj(); } });
+    panneau.append(h('div', { class: 'groupe-acts' },
+      h('label', { class: 'tete-acts' }, tete, nom, h('span', { class: 'doux' }, nombre(liste.reduce((t, a) => t + (compte[a] || 0), 0)))),
+      h('div', { class: 'grille-acts' }, liste.map((a) => {
+        const c = h('input', { type: 'checkbox', checked: sel.has(a), onchange: (e) => { e.target.checked ? sel.add(a) : sel.delete(a); maj(); } });
+        cases.push([a, c]);
+        return h('label', {}, c, a, h('span', { class: 'doux' }, nombre(compte[a] || 0)));
+      }))));
+    cases.push([liste, tete]);
+  });
+  const total = h('span', { class: 'doux', style: 'font-size:12.5px' });
+  function maj() {
+    cases.forEach(([a, c]) => { c.checked = Array.isArray(a) ? a.every((x) => sel.has(x)) : sel.has(a); });
+    total.textContent = sel.size ? `${nombre([...sel].reduce((t, a) => t + (compte[a] || 0), 0))} entreprises` : 'Aucune cochée = toutes';
+  }
+  maj();
+  panneau.append(h('div', { class: 'pied-acts' }, total, h('span', { style: 'flex:1' }),
+    h('button', { class: 'btn-contour', type: 'button', onclick: () => { sel.clear(); maj(); } }, 'Tout décocher'),
+    h('button', { class: 'btn', type: 'button', onclick: () => { panneau.hidden = true; appliquer(); } }, 'Appliquer')));
+  panneau.addEventListener('click', (e) => e.stopPropagation());
+  document.addEventListener('click', function fermer() { if (!document.body.contains(panneau)) return document.removeEventListener('click', fermer); if (!panneau.hidden) { panneau.hidden = true; appliquer(); } });
+  return h('div', { class: 'zone-acts' }, bouton, panneau);
+}
+function garderVue() { try { localStorage.setItem('console-partenaires-vue', JSON.stringify({ tri: filtreParcours.tri, par: filtreParcours.par, premiere: filtreParcours.premiere, acts: filtreParcours.acts })); } catch (e) {} }
+let filtreParcours = { etape: '', q: '', dep: '', acts: [], prio: false, mail: true, tri: 'etape', par: 50 }, pageParcours = 0;
+try { const g = JSON.parse(localStorage.getItem('console-partenaires-vue') || '{}'); if (g.tri) filtreParcours.tri = g.tri; if (g.par) filtreParcours.par = g.par; if (g.premiere !== undefined) filtreParcours.premiere = g.premiere; if (Array.isArray(g.acts)) filtreParcours.acts = g.acts.filter((a) => typeof a === 'string'); } catch (e) {}
 const pastilleEtape = (cle, texte) => h('span', { style: `display:inline-block;font-size:12px;padding:4px 10px;border-radius:999px;font-weight:600;white-space:nowrap;background:${COULEUR_ETAPE[cle][0]};color:${COULEUR_ETAPE[cle][1]}` }, texte);
 const badgeFondateur = () => h('div', { style: 'margin:3px 0 2px' }, h('span', { style: 'display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:2px 7px;border-radius:6px;background:#F2B70F;color:#3a2a00' }, '★ FONDATEUR'));
 // Mail « place de fondateur » (ou « place de partenaire » une fois les 50 places prises) : même style que le mail d'accès.
@@ -2291,7 +2349,7 @@ async function blocParcours(att, re) {
     ['non', 'Non merci', n('non')], ['fondateurs', '★ Fondateurs', placesPrises]];
   const groupe = { a_contacter: 'a_contacter', envoye: 'envoye', relance: 'envoye', appele: 'envoye', interesse: 'interesse', invite: 'interesse', non: 'non' };
   const q = f.q.toLowerCase();
-  const garde = (x) => (!q || `${x.nom} ${x.commune} ${x.activite}`.toLowerCase().includes(q)) && (!f.act || x.activite === f.act);
+  const garde = (x) => (!q || `${x.nom} ${x.commune} ${x.activite}`.toLowerCase().includes(q)) && (!f.acts.length || f.acts.includes(x.activite));
   let lignes = [];
   if (['', 'inscrit', 'active', 'fondateurs'].includes(f.etape)) lignes.push(...inscrits.filter((x) => garde(x)
     && (f.etape === '' || (f.etape === 'fondateurs' ? x.rang <= 50 : f.etape === 'active' ? x.active_le : !x.active_le))).map((x) => ({ type: 'inscrit', x })));
@@ -2490,6 +2548,7 @@ async function blocParcours(att, re) {
     document.body.append(voile);
   }
   const deps = [...new Set(tous.filter((p) => dansSection(p, f.region)).map((p) => p.departement))].filter(Boolean).sort(), acts = [...new Set([...tous, ...inscrits].map((p) => p.activite))].filter(Boolean).sort();
+  const compteActs = {}; [...tous, ...inscrits].forEach((p) => { if (p.activite) compteActs[p.activite] = (compteActs[p.activite] || 0) + 1; });
   const sel = (valeur, options, change, tout) => h('select', { class: 'champ', style: 'width:auto;padding:7px 10px;font-size:13px', onchange: (e) => change(e.target.value) },
     h('option', { value: '' }, tout), options.map(([v, l]) => h('option', { value: v, selected: v === valeur }, l)));
   const changer = (fn) => { fn(); pageParcours = 0; re(); };
@@ -2525,7 +2584,7 @@ async function blocParcours(att, re) {
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px' },
       h('input', { class: 'champ', style: 'width:240px;padding:7px 12px;font-size:13px', placeholder: 'Chercher un nom, une ville…', value: f.q, onchange: (e) => changer(() => { f.q = e.target.value; }) }),
       sel(f.dep, deps.map((d) => [d, d + ' · ' + (NOM_DEP[d] || 'Dép. ' + d)]), (v) => changer(() => { f.dep = v; }), 'Tous les départements'),
-      sel(f.act, acts.map((a) => [a, a]), (v) => changer(() => { f.act = v; }), 'Toutes les activités'),
+      choixActivites(acts, compteActs, f.acts, (liste) => { if (liste.join('|') === f.acts.join('|')) return; changer(() => { f.acts = liste; garderVue(); }); }),
       h('label', { class: 'doux', style: 'font-size:13px;display:flex;gap:6px;align-items:center' }, h('input', { type: 'checkbox', checked: f.prio, onchange: (e) => changer(() => { f.prio = e.target.checked; }) }), 'les 30 en priorité'),
       h('label', { class: 'doux', style: 'font-size:13px;display:flex;gap:6px;align-items:center' }, h('input', { type: 'checkbox', checked: f.mail, onchange: (e) => changer(() => { f.mail = e.target.checked; }) }), 'avec e-mail'),
       h('span', { style: 'flex:1' }),
