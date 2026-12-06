@@ -176,7 +176,7 @@ def lire(chemin, debut, fin, genre_par_nom, nettoyer, sans_accents, duree_max, p
             'lat': round(lat, 5),
             'lon': round(lon, 5),
             'commune': nettoyer(fiche.get('location_city'), 60),
-            'adresse': nettoyer(', '.join(x for x in [salle, adresse] if x and not (salle and x == adresse and x == salle)), 120),
+            'adresse': nettoyer(', '.join(dict.fromkeys(x for x in [salle, adresse] if x)), 120),
             'periodes': periodes,
             'description': nettoyer('. '.join(x for x in [entete, resume] if x), 240),
         }

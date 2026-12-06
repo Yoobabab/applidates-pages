@@ -56,7 +56,7 @@ def commune(ville, code_postal):
 # Pas une sortie à proposer, même rangé « concert » ou « spectacle » : jeux-concours, initiations, visites, estimations…
 PAS_UNE_SORTIE = r"\b(gagnez|jeu[- ]concours|concours|initiation|demonstration|visite|estimation|inscriptions?|appel a|portes ouvertes|masterclass|repetition publique|audition|scene ouverte)\b"
 # Lieux de quartier (animations d'associations, de bibliothèques, d'écoles) : pas ce qu'on cherche pour un date.
-PAS_UNE_SALLE = r"\b(bibliotheque|mediatheque|maison de la vie associative|mvac|kiosque citoyen|paris anim|ehpad|hopital|ecole (maternelle|elementaire|primaire)|college|lycee|centre social|maison des associations|mairie)\b"
+PAS_UNE_SALLE = r"\b(bibliotheque|mediatheque|ludotheque|maison de la vie associative|mvac|kiosque citoyen|paris anim|ehpad|hopital|ecole (maternelle|elementaire|primaire)|college|lycee|centre social|maison des associations|mairie)\b"
 
 
 def jours_et_heures(occurrences, debut, fin):
