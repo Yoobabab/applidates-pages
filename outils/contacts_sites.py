@@ -19,10 +19,10 @@ ENTETES = {'User-Agent': 'Mozilla/5.0 (compatible; TiketteBot/1.0; +https://tike
 def lire(url):
     try:
         req = urllib.request.Request(url, headers=ENTETES)
-        with urllib.request.urlopen(req, timeout=8) as r:
+        with urllib.request.urlopen(req, timeout=6) as r:
             if 'html' not in (r.headers.get('Content-Type') or 'html'):
                 return '', url
-            return r.read(600000).decode('utf-8', 'ignore'), r.geturl()
+            return r.read(300000).decode('utf-8', 'ignore'), r.geturl()
     except Exception:
         return '', url
 
@@ -60,8 +60,14 @@ def main():
     with open(sys.argv[1], encoding='utf-8-sig') as f:
         lignes = list(csv.DictReader(f, delimiter=';'))
     # Un même site n'est lu qu'une fois ; 25 minutes au plus en tout (les sites trop lents restent sans e-mail).
-    sites = sorted({l['Site'] for l in lignes if l['Site'] and not l['E-mail']})
-    ex = cf.ThreadPoolExecutor(64)
+    sauter = set()
+    if os.path.exists('outils/campagne/sauter.txt'):
+        sauter = {x.strip() for x in open('outils/campagne/sauter.txt', encoding='utf-8') if x.strip()}
+    import random
+    sites = sorted({l['Site'] for l in lignes if l['Site'] and not l['E-mail'] and l['Site'] not in sauter})
+    random.shuffle(sites)  # un nouveau passage ne relit pas toujours les mêmes sites en premier
+    print(len(sauter), 'sites déjà lus sautés')
+    ex = cf.ThreadPoolExecutor(int(os.environ.get('FILS', '256')))
     futurs = {ex.submit(trouver, s): s for s in sites}
     fini, _ = cf.wait(futurs, timeout=int(os.environ.get('DUREE_MAX', '1500')))
     trouve = {futurs[f]: f.result() for f in fini if not f.exception()}
