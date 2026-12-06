@@ -6,7 +6,7 @@ choisis et écrit un CSV : nom, activité, commune, code postal, e-mail, télép
 Le fichier est seulement envoyé comme « artefact » du workflow (gardé 1 jour), jamais publié dans le dépôt.
 
 Usage : python3 outils/prospects.py sortie.csv "30,84,13,34" place.csv [product.csv …]
-Avec TYPES=sorties dans l'environnement : restos, bars, boîtes de nuit, salles de concert et de spectacle à la place
+Avec TYPES=tout : les deux à la fois. Avec TYPES=sorties dans l'environnement : restos, bars, boîtes de nuit, salles de concert et de spectacle à la place
 des activités (demande de Greg, 6 déc. 2026).
 """
 import collections
@@ -85,7 +85,13 @@ def main():
                 if not any(cp.startswith(d) for d in deps):
                     continue
                 nom = nettoyer(l.get('Nom_du_POI'), 90)
-                if os.environ.get('TYPES') == 'sorties':
+                mode = os.environ.get('TYPES') or ''
+                if mode == 'tout':
+                    g = genre(nom, l.get('Categories_de_POI')) if len(nom) >= 3 else None
+                    act = ACTIVITES.get(g) or (genre_sortie(nom, l.get('Categories_de_POI')) if len(nom) >= 3 else None)
+                    if not act:
+                        continue
+                elif mode == 'sorties':
                     for c in (l.get('Categories_de_POI') or '').split('|'):
                         COMPTE_CATS[c.split('#')[-1]] += 1
                     act = genre_sortie(nom, l.get('Categories_de_POI')) if len(nom) >= 3 else None
