@@ -15,7 +15,7 @@ permissions:
 jobs:
   campagne:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - run: pip install -q dnspython
@@ -26,6 +26,7 @@ jobs:
       - name: Nouvelle région
         run: |
           DEPS=$(grep -m1 '^departements=' outils/campagne/demande.txt | cut -d= -f2)
+          export TYPES=$(grep -m1 '^types=' outils/campagne/demande.txt | cut -d= -f2)
           python3 outils/prospects.py /tmp/region.csv "$DEPS" /tmp/place.csv /tmp/product.csv
           python3 outils/contacts_sites.py /tmp/region.csv /tmp/region-complet.csv > /tmp/log.txt; head -1 /tmp/log.txt
       - name: E-mails des sites sans adresse
