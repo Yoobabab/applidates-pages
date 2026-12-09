@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XPsvOyXeMa9zetKubbXUT+TSyTX1opLzQtybi1zepBk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tbj8aMD7eIFHawdBgSzyMhOmClC5VAc4RTE1/xfmu9E='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -493,6 +493,9 @@
   .verdict .ligne-v { font-size: 13.5px; color: var(--doux); } .verdict .ligne-v b { color: var(--creme); }
   .verdict svg { width: 100%; height: 120px; margin-top: 8px; overflow: visible; }
   .verdict .c-obj { stroke: var(--rouge); stroke-dasharray: 4 4; stroke-width: 1.5; } .verdict .c-rev { fill: none; stroke: var(--creme); stroke-width: 2.2; }
+  .verdict .c-pro { fill: none; stroke: var(--rouge); stroke-width: 1.6; opacity: .75; } .verdict .t-pro { fill: var(--rouge); opacity: .8; }
+  .compte-sortie .reste-prep { all: unset; cursor: pointer; font-size: 12.5px; border-bottom: 1px dotted currentColor; } .compte-sortie .reste-prep:hover { opacity: .7; }
+  .simu .groupe-cur { font: 700 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--pale); margin: 16px 0 2px; }
   .verdict .c-aire { fill: var(--ligne); opacity: .8; } .verdict text { font: 700 10px var(--mono); fill: var(--pale); } .verdict .t-obj { fill: var(--rouge); }
   @media (max-width: 900px) {
     nav#nav { padding: 0 14px; gap: 18px; } #barre { padding: 8px 14px; top: 58px; } #page { padding: 18px 14px 50px; }
@@ -1172,17 +1175,26 @@ async function pageEnsemble() {
         p0[7] ? h('button', { class: 'bt leger', onclick: p0[6] }, 'Voir la tâche') : '', h('button', { class: 'bt leger', onclick: () => aller('afaire') }, `Tout voir (${P.length})`)),
       suiteP.length ? h('div', { class: 'suite' }, suiteP.slice(0, 3).map((x) => h('button', { onclick: x[6] }, h('i', {}, x[4]), h('b', {}, x[1])))) : '']
       : [h('div', { class: 'quoi' }, 'Rien d’urgent. Profite !'), h('div', { class: 'meta' }, 'Les rappels, échéances et retours apparaîtront ici.')]);
-  // Préparation de la sortie : demandes Tikette et tests sur téléphone cochés.
-  const prepListe = [...A_FAIRE.elements.filter((e) => e.groupe === 'demande' && e.appli === 'tikette'), ...recette];
-  const prepFaits = prepListe.filter((e) => faire.coches[e.cle]).length;
-  const prepPct = prepListe.length ? Math.round(prepFaits / prepListe.length * 100) : 0;
-  const restePrep = prepListe.filter((e) => !faire.coches[e.cle]).slice(0, 2).map((e) => { const t = e.titre.split(/\s[:(—]/)[0]; return t.length > 42 ? t.slice(0, 42).replace(/\s\S*$/, '') : t; });
+  // Préparation de la sortie (9 déc. 2026) : liste à jour des étapes de la sortie du 14 déc. ; [clé, étape, fait d'office].
+  // Une étape pas encore faite se coche dans À faire (clé « sortie:… ») ; les tests de la recette ne comptent plus ici.
+  const PREP_SORTIE = [
+    ['sortie:apple', 'Compte Apple développeur', true], ['sortie:validee', 'Version 1.0.1 validée par Apple', true],
+    ['sortie:or', 'Abonnements Or validés', true], ['sortie:sbp', 'Small Business Program (15 %)', true],
+    ['sortie:dsa', 'Statut de commerçant DSA', true], ['sortie:legal', 'Pages légales sur tikette.fr', true],
+    ['sortie:sms', 'Vrai SMS de connexion testé', true], ['sortie:captures', 'Nouvelles captures App Store', true],
+    ['sortie:102', 'Version 1.0.2 (français) envoyée à Apple', false], ['sortie:numeros', 'Numéros de test retirés de Supabase', false],
+    ['sortie:retours', 'Retours testeurs traités', false], ['sortie:publier', 'Publication le 14 déc.', false]];
+  const prepListe = PREP_SORTIE.map(([cle, titre, fait]) => ({ cle, titre, fait: fait || !!faire.coches[cle] }));
+  const prepFaits = prepListe.filter((e) => e.fait).length;
+  const prepPct = Math.round(prepFaits / prepListe.length * 100);
+  const restePrep = prepListe.filter((e) => !e.fait);
   const horloge = h('div', { class: 'horloge' });
   const compte = h('section', { class: 'bloc compte-sortie', 'aria-label': 'Compte à rebours de la sortie de Tikette' }, h('span', { class: 'grand-oeuf' }),
     h('div', { class: 'lab' }, 'Tikette sur l’App Store · 14 déc.'), horloge,
     h('div', { class: 'prep' }, h('div', { class: 'ligne-p' }, h('span', {}, 'Préparation de la sortie'), h('b', {}, prepPct + ' %')),
       h('div', { class: 'jauge' }, h('i', { 'data-l': prepPct + '%' })),
-      h('div', { class: 'ligne-p', style: 'opacity:.78' }, h('span', {}, `${prepFaits} sur ${prepListe.length}` + (restePrep.length ? ' · reste : ' + restePrep.join(', ') + '…' : '')))));
+      h('div', { class: 'ligne-p', style: 'opacity:.85;flex-wrap:wrap;gap:4px 8px' }, h('span', {}, `${prepFaits} sur ${prepListe.length}` + (restePrep.length ? ' · reste :' : ' · tout est prêt')),
+        prepListe.filter((e) => !e.fait).map((e) => h('button', { class: 'reste-prep', title: 'Marquer comme fait', onclick: () => tacheFaite(e) }, '○ ' + e.titre)))));
   const sortie = new Date(SORTIE_TIKETTE + 'T09:00:00+01:00').getTime(), deux = (n) => String(n).padStart(2, '0');
   const tic = () => {
     if (!horloge.isConnected && g !== generation) return clearInterval(minuteurHorloge);
@@ -1245,21 +1257,34 @@ async function pageEnsemble() {
   const cur = (id, lab, min, max, pas, val) => h('div', { class: 'curseur' }, h('label', { for: id }, lab, h('output', { id: 'o-' + id })), h('input', { id, type: 'range', min, max, step: pas, value: val, oninput: simuler }));
   const dateV = h('div', { class: 'date' }), ligneV = h('div', { class: 'ligne-v' }), courbe = svg('<svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"></svg>');
   const simu = h('section', { class: 'bloc simu' },
-    h('div', {}, h('div', { class: 'lab' }, 'Et si…'), h('h2', {}, 'Quand est-ce qu’on quitte le boulot ?'), h('p', {}, 'Bouge les curseurs : la date se recalcule avec les vrais prix de Tikette Or.'),
-      cur('s-tel', 'Téléchargements par mois ', 200, 20000, 100, 6000), cur('s-or', 'Passent à l’Or ', 0.5, 10, 0.5, 3), cur('s-an', 'Choisissent l’abonnement à l’année ', 0, 100, 5, 60)),
+    h('div', {}, h('div', { class: 'lab' }, 'Et si…'), h('h2', {}, 'Quand est-ce qu’on quitte le boulot ?'), h('p', {}, 'Bouge les curseurs : la date se recalcule avec les vrais prix de Tikette Or et la commission des partenaires.'),
+      h('div', { class: 'groupe-cur' }, 'Tikette Or'),
+      cur('s-tel', 'Téléchargements par mois ', 200, 20000, 100, 6000), cur('s-or', 'Passent à l’Or ', 0.5, 10, 0.5, 3), cur('s-an', 'Choisissent l’abonnement à l’année ', 0, 100, 5, 60),
+      h('div', { class: 'groupe-cur' }, 'Partenaires (réservations payées dans Tikette)'),
+      cur('s-pro', 'Nouveaux partenaires par mois ', 0, 60, 1, 5), cur('s-resa', 'Réservations par partenaire et par mois ', 1, 80, 1, 10), cur('s-panier', 'Montant moyen d’une réservation ', 20, 300, 5, 60)),
     h('div', { class: 'verdict', 'aria-live': 'polite' }, h('div', { class: 'lab' }, 'Liberté atteinte en'), dateV, ligneV, courbe));
   function simuler() {
     const v = (id) => +simu.querySelector('#' + id).value, tel = v('s-tel'), or = v('s-or') / 100, an = v('s-an') / 100;
     simu.querySelector('#o-s-tel').textContent = tel.toLocaleString('fr-FR'); simu.querySelector('#o-s-or').textContent = String(v('s-or')).replace('.', ',') + ' %'; simu.querySelector('#o-s-an').textContent = Math.round(an * 100) + ' %';
+    const nPro = v('s-pro'), resa = v('s-resa'), panier = v('s-panier');
+    simu.querySelector('#o-s-pro').textContent = nPro; simu.querySelector('#o-s-resa').textContent = resa; simu.querySelector('#o-s-panier').textContent = panier + ' €';
     const parAbonne = (an * 19.99 / 12 + (1 - an) * 2.99) * 0.85, OBJ = 6000;
-    let abo = 0, trouve = -1; const pts = [];
-    for (let m = 0; m < 60; m++) { abo = abo * 0.95 + tel * or; pts.push(abo * parAbonne); if (trouve < 0 && pts[m] >= OBJ) trouve = m; }
+    // Partenaires : 3 % arrêtent chaque mois ; les 50 premiers (fondateurs) à 0 % jusqu'au 31 mars 2027 puis 8 %, les autres à 10 %.
+    let abo = 0, fond = 0, autres = 0, trouve = -1; const pts = [], ptsPro = [];
+    for (let m = 0; m < 60; m++) {
+      abo = abo * 0.95 + tel * or;
+      fond *= 0.97; autres *= 0.97;
+      const versFond = Math.max(0, Math.min(nPro, 50 - fond)); fond += versFond; autres += nPro - versFond;
+      const pro = (fond * (m >= 4 ? 0.08 : 0) + autres * 0.10) * resa * panier;
+      ptsPro.push(pro); pts.push(abo * parAbonne + pro); if (trouve < 0 && pts[m] >= OBJ) trouve = m;
+    }
+    const partie = (i) => [' dont ', h('b', {}, nombre(Math.round(pts[i] - ptsPro[i])) + ' €'), ' d’Or et ', h('b', {}, nombre(Math.round(ptsPro[i])) + ' €'), ' de partenaires (', nombre(Math.round(fond + autres)), ')'];
     const d = (m) => { const x = new Date(2026, 11 + m, 1); return MOIS[x.getMonth()] + ' ' + x.getFullYear(); };
-    if (trouve >= 0) { dateV.className = 'date'; dateV.textContent = d(trouve); ligneV.replaceChildren(h('b', {}, nombre(Math.round(abo))), ' abonnés Or au bout de 5 ans · ', h('b', {}, nombre(Math.round(pts[59])) + ' €'), ' par mois'); }
-    else { dateV.className = 'date non'; dateV.textContent = 'Pas en 5 ans'; ligneV.replaceChildren('On plafonne à ', h('b', {}, nombre(Math.round(pts[59])) + ' €'), ' par mois : il faudrait ', h('b', {}, nombre(Math.ceil(OBJ / Math.max(pts[59], 1) * tel))), ' téléchargements par mois.'); }
+    if (trouve >= 0) { dateV.className = 'date'; dateV.textContent = d(trouve); ligneV.replaceChildren(h('b', {}, nombre(Math.round(pts[59])) + ' €'), ' par mois au bout de 5 ans,', ...partie(59), '.'); }
+    else { dateV.className = 'date non'; dateV.textContent = 'Pas en 5 ans'; ligneV.replaceChildren('On plafonne à ', h('b', {}, nombre(Math.round(pts[59])) + ' €'), ' par mois,', ...partie(59), '.'); }
     const max = Math.max(OBJ * 1.25, ...pts), y = (q) => (110 - q / max * 100).toFixed(1), x = (i) => (i / 59 * 400).toFixed(1);
     const l = pts.map((q, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(q)).join(' ');
-    courbe.innerHTML = `<path class="c-aire" d="${l} L400 110 L0 110Z"/><line class="c-obj" x1="0" x2="400" y1="${y(OBJ)}" y2="${y(OBJ)}"/><text class="t-obj" x="2" y="${y(OBJ) - 5}">6 000 €/MOIS</text><path class="c-rev" d="${l}"/><text x="0" y="122">DÉC. 2026</text><text x="400" y="122" text-anchor="end">2031</text>`;
+    courbe.innerHTML = `<path class="c-aire" d="${l} L400 110 L0 110Z"/><line class="c-obj" x1="0" x2="400" y1="${y(OBJ)}" y2="${y(OBJ)}"/><text class="t-obj" x="2" y="${y(OBJ) - 5}">6 000 €/MOIS</text><path class="c-rev" d="${l}"/><path class="c-pro" d="${ptsPro.map((q, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(q)).join(' ')}"/><text class="t-pro" x="398" y="${Math.max(10, +y(ptsPro[59]) - 5)}" text-anchor="end">PARTENAIRES</text><text x="0" y="122">DÉC. 2026</text><text x="400" y="122" text-anchor="end">2031</text>`;
   }
   simuler();
   afficherPour(g, h('div', { class: 'acc-haut' }, maint, compte), chiffres, h('div', { class: 'acc-milieu' }, liberte, direct), simu);
