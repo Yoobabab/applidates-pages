@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tbj8aMD7eIFHawdBgSzyMhOmClC5VAc4RTE1/xfmu9E='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9COMqDgQ2bnGFAWEDCdgSCYlp3t7IS/mIE7nXRRNZ94='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -1107,6 +1107,7 @@ async function pageEnsemble() {
     rpc('console_tikette', { p_periode: periodeEns }).catch(() => null), rpc('console_avances').catch(() => []),
     rpc('console_couts').catch(() => []), chargerCoches(), rpc('console_retours', { p_appli: null }).catch(() => []), rpc('console_pro_vue').catch(() => null)]);
   const att = await rpc('console_pro_attente').catch(() => null);
+  const apple = await rpc('console_stats_apple').catch(() => null);
   dessinerNav();
   const facteur = { semaine: 12 / 52, mois: 1, annee: 12 }[periodeEns];
   const motPeriode = { semaine: 'de la semaine', mois: 'du mois', annee: 'de l’année' }[periodeEns];
@@ -1190,12 +1191,12 @@ async function pageEnsemble() {
   const restePrep = prepListe.filter((e) => !e.fait);
   const horloge = h('div', { class: 'horloge' });
   const compte = h('section', { class: 'bloc compte-sortie', 'aria-label': 'Compte à rebours de la sortie de Tikette' }, h('span', { class: 'grand-oeuf' }),
-    h('div', { class: 'lab' }, 'Tikette sur l’App Store · 14 déc.'), horloge,
+    h('div', { class: 'lab' }, 'Tikette sur l’App Store · 14 déc. vers minuit'), horloge, ligneApple(apple),
     h('div', { class: 'prep' }, h('div', { class: 'ligne-p' }, h('span', {}, 'Préparation de la sortie'), h('b', {}, prepPct + ' %')),
       h('div', { class: 'jauge' }, h('i', { 'data-l': prepPct + '%' })),
       h('div', { class: 'ligne-p', style: 'opacity:.85;flex-wrap:wrap;gap:4px 8px' }, h('span', {}, `${prepFaits} sur ${prepListe.length}` + (restePrep.length ? ' · reste :' : ' · tout est prêt')),
         prepListe.filter((e) => !e.fait).map((e) => h('button', { class: 'reste-prep', title: 'Marquer comme fait', onclick: () => tacheFaite(e) }, '○ ' + e.titre)))));
-  const sortie = new Date(SORTIE_TIKETTE + 'T09:00:00+01:00').getTime(), deux = (n) => String(n).padStart(2, '0');
+  const sortie = new Date(SORTIE_TIKETTE + 'T00:00:00+01:00').getTime(), deux = (n) => String(n).padStart(2, '0');
   const tic = () => {
     if (!horloge.isConnected && g !== generation) return clearInterval(minuteurHorloge);
     let r = Math.max(0, sortie - Date.now()) / 1000; const jj = Math.floor(r / 86400); r %= 86400;
@@ -1229,6 +1230,7 @@ async function pageEnsemble() {
   const evenements = () => [
     ...retours.map((r) => ({ q: r.le, c: r.genre === 'bug' ? 'r' : '', i: r.genre === 'bug' ? '!' : '?', t: (GENRES[r.genre] || 'Retour') + ' de ' + (r.testeur || 'un testeur'), s: (r.texte || '').slice(0, 70) })),
     ...(att?.liste || []).map((x) => ({ q: x.cree_le, c: 'r', i: 'PRO', t: x.nom + ' a réservé sa place', s: 'Liste d’attente · ' + (x.commune || 'tikette.fr/pro') })),
+    ...(apple?.jours || []).filter((j) => j.precommandes || j.telechargements || j.achats).map((j) => ({ q: j.jour, c: 'v', i: '', t: j.telechargements ? `${nombre(j.telechargements)} téléchargement${j.telechargements > 1 ? 's' : ''} sur l’App Store` : `${nombre(j.precommandes)} précommande${j.precommandes > 1 ? 's' : ''} sur l’App Store`, s: (j.achats ? nombre(j.achats) + ' abonnement(s) Or · ' : '') + 'chiffres Apple du ' + dateFr(j.jour) })),
     ...avances.map((a) => ({ q: a.cree_le || a.le, c: '', i: '€', t: 'Avance : ' + euros(a.montant), s: (a.fournisseur || '') + (a.qui ? ' · ' + a.qui : '') })),
     ...Object.entries(faire.coches || {}).map(([cle, q]) => { const e = A_FAIRE.elements.find((x) => x.cle === cle); return e ? { q, c: 'v', i: '✓', t: 'Fait : ' + e.titre.slice(0, 60), s: e.groupe === 'recette' ? 'Recette' : 'À faire' } : null; }).filter(Boolean),
   ].filter((e) => e.q).sort((a, b) => String(b.q).localeCompare(String(a.q))).slice(0, 5);
@@ -1589,9 +1591,46 @@ async function pagePartenaires() {
 
 // ───────── Tikette ─────────
 let periode = 'semaine';
+// ───────── App Store (rapports « Ventes et tendances » d'Apple, remontés 2 fois par jour par la fonction ventes-apple) ─────────
+function ligneApple(a) {
+  if (!a) return '';
+  const hier = (a.jours || [])[0];
+  const sorti = (a.telechargements_total || 0) > 0;
+  const txt = sorti ? `${nombre(a.telechargements_total)} téléchargement${a.telechargements_total > 1 ? 's' : ''}` + (hier?.telechargements ? ` · +${nombre(hier.telechargements)} le ${dateFr(hier.jour)}` : '')
+    : a.precommandes_total != null ? `${nombre(a.precommandes_total)} précommande${a.precommandes_total > 1 ? 's' : ''}` + (hier?.precommandes ? ` · +${nombre(hier.precommandes)} le ${dateFr(hier.jour)}` : '')
+    : a.fournisseur ? 'Précommandes : en attente des chiffres d’Apple' : 'Précommandes : numéro de fournisseur Apple à saisir (page Tikette)';
+  return h('div', { class: 'ligne-p', style: 'margin:6px 0 2px;font-weight:700' }, h('span', {}, ' ' + txt));
+}
+function panneauApple(a) {
+  if (!a) return h('div', { class: 'panneau' }, h('h2', {}, 'App Store'), h('p', { class: 'doux' }, 'Lancer stats-apple.sql dans Supabase pour voir les précommandes et téléchargements.'));
+  const etat = h('p', { class: 'note-bas', style: 'margin:8px 0 0' },
+    a.erreur ? h('span', { style: 'color:var(--rouge)' }, a.erreur) : a.dernier_passage ? 'Dernière mise à jour : ' + new Date(a.dernier_passage).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'Pas encore de passage.',
+    ' · Apple publie les chiffres de la veille dans la journée (heure de Californie), ≥ 5 personnes pour certains détails.');
+  const maj = h('button', { class: 'btn-contour mini', onclick: async (e) => {
+    e.target.disabled = true; e.target.textContent = 'Mise à jour…';
+    const { error } = await sb.functions.invoke('ventes-apple', { body: {} });
+    if (error) etat.textContent = 'Apple n’a pas répondu : ' + (error.message || 'erreur'); else aller('tikette');
+  } }, 'Mettre à jour');
+  const champ = h('form', { style: 'display:flex;gap:8px;margin-top:10px', onsubmit: async (e) => {
+    e.preventDefault(); const v = new FormData(e.target).get('n').trim(); if (!v) return;
+    try { await rpc('console_stats_apple_fournisseur', { p: v }); await sb.functions.invoke('ventes-apple', { body: {} }); aller('tikette'); }
+    catch (err) { etat.textContent = 'Pas enregistré : ' + (err.message || err); }
+  } }, h('input', { name: 'n', inputmode: 'numeric', placeholder: 'Numéro de fournisseur Apple (8 chiffres)', style: 'flex:1;min-width:0' }), h('button', { class: 'btn' }, 'Enregistrer'));
+  const jours = (a.jours || []).slice(0, 14);
+  return h('div', { class: 'panneau' },
+    h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px' }, h('h2', { style: 'margin:0' }, 'App Store'), maj),
+    h('div', { class: 'liste-ligne' }, h('span', {}, 'Précommandes en cours'), h('b', {}, a.precommandes_total != null ? nombre(a.precommandes_total) : '—')),
+    h('div', { class: 'liste-ligne' }, h('span', {}, 'Téléchargements depuis la sortie'), h('b', {}, nombre(a.telechargements_total || 0))),
+    h('div', { class: 'liste-ligne' }, h('span', {}, 'Reversé par Apple (abonnements)'), h('b', {}, euros(a.revenus_total || 0))),
+    jours.length ? h('table', { class: 'tableau', style: 'margin-top:10px;width:100%' },
+      h('thead', {}, h('tr', {}, ['Jour', 'Précos', 'Téléch.', 'Or'].map((x) => h('th', {}, x)))),
+      h('tbody', {}, jours.map((j) => h('tr', {}, h('td', {}, dateFr(j.jour)), h('td', {}, nombre(j.precommandes)), h('td', {}, nombre(j.telechargements)), h('td', {}, nombre(j.achats)))))) : '',
+    a.fournisseur ? '' : champ, etat);
+}
+
 async function pageTikette() {
   const g = generation;
-  const t = await rpc('console_tikette', { p_periode: periode });
+  const [t, apple] = await Promise.all([rpc('console_tikette', { p_periode: periode }), rpc('console_stats_apple').catch(() => null)]);
   const mots = { semaine: 'cette semaine', mois: 'ce mois-ci', annee: 'cette année' };
   const choix = h('div', { class: 'periodes' }, [['semaine', 'Semaine'], ['mois', 'Mois'], ['annee', 'Année']].map(([v, l]) =>
     h('button', { class: 'periode' + (periode === v ? ' actif' : ''), onclick: () => { periode = v; aller('tikette'); } }, l)));
@@ -1629,6 +1668,7 @@ async function pageTikette() {
         h('h2', { style: 'margin-top:18px' }, 'Les lieux les plus adorés'),
         lignes(t.top_lieux.map((l) => h('div', { class: 'liste-ligne' }, h('span', {}, l.nom), h('span', { class: 'doux', style: 'white-space:nowrap' }, l.adore + ' « Adoré » sur ' + l.nombre))), 'Pas encore d’avis envoyé.')),
       h('div', { style: 'display:flex;flex-direction:column;gap:14px;min-width:0' },
+        panneauApple(apple),
         h('div', { class: 'panneau' }, h('h2', {}, 'Ambiances choisies (carnet)'),
           lignes(themes.map(([k, v]) => h('div', { class: 'liste-ligne' }, h('span', {}, AMBIANCES[k] || k), h('b', {}, nombre(v)))), 'Rien pour l’instant.')),
         h('div', { class: 'panneau' }, h('h2', {}, 'Notes données'),
