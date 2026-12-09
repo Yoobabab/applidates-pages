@@ -18,7 +18,7 @@ concurrency:
 jobs:
   lieux:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v5
       - name: Outils
@@ -28,6 +28,8 @@ jobs:
       - name: Télécharger la France, la Belgique, la Suisse, le Luxembourg et Monaco (OpenStreetMap)
         run: |
           for p in france belgium switzerland luxembourg monaco; do
+            # Geofabrik est parfois très lent (≈ 1 h pour la France, déc. 2026) : la limite du travail est à 2 h 30
+            # (dépôt public : minutes GitHub gratuites).
             curl -sSL --fail --retry 3 -o /tmp/$p.osm.pbf https://download.geofabrik.de/europe/$p-latest.osm.pbf
           done
           ls -lh /tmp/*.osm.pbf
