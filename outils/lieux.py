@@ -49,6 +49,8 @@ ETIQUETTES = {
     'rental': ('re', 30), 'tasting': ('ta', 10), 'bath:type': ('bt', 20),
     # Spas et salons de massage (demande de Greg, 10 nov. 2026).
     'beauty': ('be', 20), 'massage': ('ma', 20),
+    # Numéro du lieu : bouton « Appeler » (réserver, annuler) de l'appli (demande de Greg, 9 déc. 2026).
+    'phone': ('ph', 40),
 }
 
 
@@ -59,6 +61,10 @@ def abreger(tags):
         site = tags.get('contact:website') or tags.get('url')
         if site:
             court['w'] = site[:160]
+    if 'ph' not in court:
+        tel = tags.get('contact:phone') or tags.get('contact:mobile')
+        if tel:
+            court['ph'] = tel[:40]
     return court
 
 
