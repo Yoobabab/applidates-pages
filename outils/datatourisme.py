@@ -4,7 +4,7 @@ Lit les fichiers « place » et « product » (lieux et offres : domaines qui fo
 canoë, accrobranche, musées, sites naturels, visites…), garde ce qui fait une bonne sortie, lui donne un genre
 et publie des carrés de 0,1° : lieux/v1/dt/{i}_{j}.json (i = floor(lat × 10)), à côté des lieux OpenStreetMap.
 
-Chaque lieu = {"id", "n" (nom), "g" (genre), "la", "lo", "c" (commune), "a" (adresse), "d" (description), "w" (site)}.
+Chaque lieu = {"id", "n" (nom), "g" (genre), "la", "lo", "c" (commune), "a" (adresse), "d" (description), "w" (site), "ph" (téléphone)}.
 Les genres sont lus par l'appli (src/lib/datatourisme.ts).
 
 Usage : python3 outils/datatourisme.py dossier_sortie place.csv [product.csv …]
@@ -140,6 +140,12 @@ def premier_lien(contacts):
     return None
 
 
+def premier_telephone(contacts):
+    """Premier numéro de téléphone des contacts (+33 4 90 … ou 04 90 …), pour le bouton « Appeler » de l'appli."""
+    m = re.search(r'(\+\d{2}[\s.\-]?\(?0?\)?[\s.\-]?\d(?:[\s.\-]?\d{2}){4}|\b0\d(?:[\s.\-]?\d{2}){4}\b)', contacts or '')
+    return m.group(0)[:30] if m else None
+
+
 def genre(nom, categories):
     noms = {c.split('#')[-1] for c in (categories or '').split('|') if c.startswith(CORE)}
     if (noms & EXCLURE) and not (noms & SAUVER):
@@ -212,6 +218,9 @@ def lire(chemin, sortie, vus, compte, deps):
             lien = premier_lien(ligne.get('Contacts_du_POI'))
             if lien:
                 lieu['w'] = lien
+            tel = premier_telephone(ligne.get('Contacts_du_POI'))
+            if tel:
+                lieu['ph'] = tel
             sortie.setdefault(f'{math.floor(lat * 10)}_{math.floor(lon * 10)}', []).append(lieu)
             compte[g] = compte.get(g, 0) + 1
 
