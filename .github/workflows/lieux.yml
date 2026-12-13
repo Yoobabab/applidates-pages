@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['outils/lieux.py', 'outils/villes.py', 'outils/datatourisme.py', '.github/workflows/lieux.yml']
+    paths: ['outils/lieux.py', 'outils/ajouter_telephones.py', 'outils/villes.py', 'outils/datatourisme.py', '.github/workflows/lieux.yml']
 permissions:
   contents: write
 concurrency:
@@ -30,7 +30,7 @@ jobs:
           for p in france belgium switzerland luxembourg monaco; do
             # Geofabrik est parfois très lent (≈ 1 h pour la France, déc. 2026) : la limite du travail est à 2 h 30
             # (dépôt public : minutes GitHub gratuites).
-            curl -sSL --fail --retry 3 -o /tmp/$p.osm.pbf https://download.geofabrik.de/europe/$p-latest.osm.pbf
+            curl -sSL --fail --retry 8 --retry-all-errors --retry-delay 60 -o /tmp/$p.osm.pbf https://download.geofabrik.de/europe/$p-latest.osm.pbf
           done
           ls -lh /tmp/*.osm.pbf
       - name: Villes des pays voisins (recherche de ville de l'appli)
@@ -63,6 +63,11 @@ jobs:
           curl -sSL --fail --retry 3 -o /tmp/place.csv "https://www.data.gouv.fr/api/1/datasets/r/cf247ad9-5bcd-4c8a-8f4d-f49f0803bca1"
           curl -sSL --fail --retry 3 -o /tmp/product.csv "https://www.data.gouv.fr/api/1/datasets/r/0254ad40-3d26-472e-a628-bd9233f22ee0"
           python3 outils/datatourisme.py /tmp/sortie /tmp/place.csv /tmp/product.csv
+      - name: Numéros lus sur les sites des lieux (outils/telephones_sites.py, branche « telephones »)
+        continue-on-error: true
+        run: |
+          curl -sSL --fail --retry 3 -o /tmp/sites.json "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/telephones/sites.json"
+          python3 outils/ajouter_telephones.py /tmp/sortie/lieux/v1 /tmp/sites.json
       - name: Publier sur la branche « lieux »
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

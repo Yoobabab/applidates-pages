@@ -1,0 +1,46 @@
+# Numéros des lieux lus sur leur propre site (outils/telephones_sites.py), pour le bouton « Appeler » de l'appli.
+# Le cache (site -> numéro) est gardé sur la branche « telephones » ; les numéros sont ajoutés tout de suite
+# aux tuiles de la branche « lieux », et le robot des lieux du lundi les reprend (outils/ajouter_telephones.py).
+# Dépôt public : minutes GitHub gratuites.
+name: Téléphones des lieux (sites)
+on:
+  schedule:
+    - cron: '0 22 * * 0'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 'Temps de lecture des sites (minutes)'
+        default: '100'
+permissions:
+  contents: write
+concurrency:
+  group: lieux
+  cancel-in-progress: false
+jobs:
+  telephones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v5
+      - name: Lieux publiés et cache
+        run: |
+          git clone -q --depth 1 -b lieux "https://github.com/${GITHUB_REPOSITORY}.git" /tmp/lieux
+          git clone -q --depth 1 -b telephones "https://github.com/${GITHUB_REPOSITORY}.git" /tmp/tel || { mkdir -p /tmp/tel; echo '{}' > /tmp/tel/sites.json; }
+      - name: Lire les sites
+        run: python3 outils/telephones_sites.py /tmp/lieux/lieux/v1 /tmp/tel/sites.json "${{ github.event.inputs.minutes || '100' }}"
+      - name: Garder le cache et mettre à jour les lieux
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 outils/ajouter_telephones.py /tmp/lieux/lieux/v1 /tmp/tel/sites.json
+          publier() {
+            cd "$1"; rm -rf .git
+            git init -q -b "$2"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A; git commit -q -m "$3"
+            git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$2"
+          }
+          ( publier /tmp/tel telephones "Numéros lus sur les sites, $(date -u +%F)" )
+          msg=$(git -C /tmp/lieux log -1 --format=%s)
+          ( publier /tmp/lieux lieux "$msg + numéros des sites" )
