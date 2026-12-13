@@ -62,7 +62,10 @@ def abreger(tags):
         if site:
             court['w'] = site[:160]
     if 'ph' not in court:
-        tel = tags.get('contact:phone') or tags.get('contact:mobile')
+        # Toutes les façons d'écrire un numéro dans OpenStreetMap (demande de Greg, 13 déc. 2026 : un max de numéros).
+        tel = next((tags.get(k) for k in ('contact:phone', 'contact:mobile', 'phone:mobile', 'mobile',
+                                          'telephone', 'contact:telephone', 'phone:FR', 'phone_1')
+                    if tags.get(k)), None)
         if tel:
             court['ph'] = tel[:40]
     return court
