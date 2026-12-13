@@ -40,6 +40,14 @@ header.barre { display: flex; justify-content: space-between; align-items: cente
 .hero h1 { font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; }
 .hero h1 em { font-style: normal; color: var(--lueur); }
 .chapo { margin-top: 18px; max-width: 36ch; font-size: 1.12rem; opacity: .92; }
+.stores { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.store { display: inline-flex; align-items: center; gap: 12px; padding: 10px 20px 10px 12px; border-radius: 16px; background: var(--papier); color: var(--encre); text-decoration: none; font-family: var(--f-titre); font-weight: 800; font-size: 1.15rem; line-height: 1.1; box-shadow: 0 10px 30px rgba(30,20,51,.35); transition: transform .2s, box-shadow .2s; }
+.store img { width: 40px; height: 40px; border-radius: 10px; }
+.store small { display: block; font-family: var(--f-texte); font-weight: 500; font-size: .75rem; color: var(--encre-douce); }
+a.store:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(255,209,102,.4); }
+.store.bientot { background: rgba(247,241,255,.16); color: var(--texte); box-shadow: none; }
+.store.bientot small { color: var(--doux); }
+.store.bientot img { opacity: .7; }
 .tikette { width: 100%; max-width: 320px; aspect-ratio: 1; justify-self: center; overflow: visible; }
 .saut { animation: saut 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
 .oeil { animation: cligne 4.6s infinite; transform-box: fill-box; transform-origin: center; }
@@ -99,7 +107,7 @@ footer { border-top: 1px solid var(--bord); padding-block: 26px 40px; font-size:
 <div class="page">
   <header class="barre">
     <div class="marque"><img class="logo" src="/tikette-icone.png" alt="" width="34" height="34" style="border-radius:9px">tikette</div>
-    <div class="statut">En test · iPhone et Android</div>
+    <div class="statut">Sur iPhone · Android bientôt</div>
   </header>
 
   <div class="hero">
@@ -107,6 +115,10 @@ footer { border-top: 1px solid var(--bord); padding-block: 26px 40px; font-size:
       <div class="bulle">On sort ce soir&nbsp;?</div>
       <h1>Choisis l’ambiance,<br><em>On organise.</em></h1>
       <p class="chapo">Tu dis où, quand, avec qui. Tikette trouve l’activité, le resto et le dernier verre. Toi, tu réserves.</p>
+      <div class="stores">
+        <a class="store" href="https://apps.apple.com/fr/app/id6831303434"><img src="/img/app-store.png" alt="" width="40" height="40"><span><small>Télécharger dans</small>l’App Store</span></a>
+        <span class="store bientot" aria-disabled="true"><img src="/img/google-play.png" alt="" width="40" height="40"><span><small>Bientôt sur</small>Google Play</span></span>
+      </div>
     </div>
     <svg class="tikette" viewBox="36 50 228 220" role="img" aria-label="Tikette, le petit ticket mascotte, fait coucou"><defs><linearGradient id="tc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF89AF"/><stop offset="1" stop-color="#E05E88"/></linearGradient>
 <radialGradient id="tr" cx=".28" cy=".18" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
@@ -178,7 +190,7 @@ footer { border-top: 1px solid var(--bord); padding-block: 26px 40px; font-size:
 
   <footer>
     <span>Tikette · 2026</span>
-    <span>Bientôt sur l’App Store et Google Play.</span>
+    <a href="https://apps.apple.com/fr/app/id6831303434" style="color:inherit">Disponible sur l’App Store</a><span>Google Play bientôt</span>
     <span class="reseaux"><a href="https://www.instagram.com/tikette.app/" target="_blank" rel="noopener" aria-label="Tikette sur Instagram" title="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a><a href="https://www.tiktok.com/@tikette.app" target="_blank" rel="noopener" aria-label="Tikette sur TikTok" title="TikTok"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.6 5.8a4.5 4.5 0 0 1-1.1-2.8h-3.2v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.6a5.9 5.9 0 0 0-.8-.1 5.8 5.8 0 1 0 5.8 5.8V9.1a7.6 7.6 0 0 0 4.4 1.4V7.3a4.4 4.4 0 0 1-3.3-1.5z"/></svg></a></span>
   </footer>
 </div>
