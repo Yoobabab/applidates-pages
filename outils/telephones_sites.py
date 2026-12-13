@@ -34,7 +34,9 @@ HOTES_EXCLUS = ('facebook.com', 'instagram.com', 'tripadvisor', 'google.', 'goo.
 TEL_LIEN = re.compile(r'href=["\']tel:([^"\']+)["\']', re.I)
 # Numéro français écrit : 04 90 12 34 56, 04.90.12.34.56, 0490123456, +33 4 90 12 34 56, +33 (0)4…
 TEL_TEXTE = re.compile(r'(?<![\d+])(?:\+33\s?\(?0?\)?\s?|0)([1-79](?:[\s.\-]?\d{2}){4})(?!\d)')
-LIEN_CONTACT = re.compile(r'href=["\']([^"\'#]*contact[^"\'#]*)["\']', re.I)
+# Pages où un lieu met son numéro quand l'accueil n'en a pas.
+LIEN_CONTACT = re.compile(r'href=["\']([^"\'#]*(?:contact|mentions|legal|acces|nous-trouver|infos-pratiques|reserv)[^"\'#]*)["\']', re.I)
+VERSION = 2  # version de la lecture : un site lu sans numéro par une version plus ancienne est relu
 
 
 def normaliser(brut):
@@ -112,12 +114,22 @@ def telephone_du_site(site):
     n = choisir(numeros(html))
     if n:
         return n
-    m = LIEN_CONTACT.search(html)
-    if m:
-        contact = urllib.parse.urljoin(finale, m.group(1))
-        if urllib.parse.urlsplit(contact).netloc == urllib.parse.urlsplit(finale).netloc and autorise(contact):
-            html2, _ = lire(contact)
-            return choisir(numeros(html2))
+    hote = urllib.parse.urlsplit(finale).netloc
+    essayes = set()
+    for m in LIEN_CONTACT.finditer(html):
+        page = urllib.parse.urljoin(finale, m.group(1))
+        if page in essayes or urllib.parse.urlsplit(page).netloc != hote:
+            continue
+        essayes.add(page)
+        if len(essayes) > 3:
+            break
+        if autorise(page):
+            try:
+                n = choisir(numeros(lire(page)[0]))
+            except Exception:
+                continue
+            if n:
+                return n
     return ''
 
 
@@ -148,7 +160,7 @@ def main():
     aujourdhui = dt.date.today()
     limite = (aujourdhui - dt.timedelta(days=REESSAI_JOURS)).isoformat()
     a_faire = [s for s in sites_sans_numero(dossier)
-               if s not in cache or (not cache[s]['p'] and cache[s]['d'] < limite)]
+               if s not in cache or (not cache[s]['p'] and (cache[s]['d'] < limite or cache[s].get('v', 1) < VERSION))]
     print(f'{len(a_faire)} sites à lire ({len(cache)} déjà en cache)', flush=True)
     trouves = lus = 0
     with cf.ThreadPoolExecutor(FILS) as pool:
@@ -170,7 +182,7 @@ def main():
                     p = f.result()
                 except Exception:
                     p = ''
-                cache[s] = {'p': p, 'd': aujourdhui.isoformat()}
+                cache[s] = {'p': p, 'd': aujourdhui.isoformat(), 'v': VERSION}
                 lus += 1
                 trouves += bool(p)
                 if lus % 2000 == 0:
