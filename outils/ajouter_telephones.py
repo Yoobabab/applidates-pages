@@ -93,11 +93,34 @@ def croiser(dossier):
     print(f'Même lieu des deux côtés : {vers_dt} numéros donnés aux offices de tourisme, {vers_osm} à OpenStreetMap')
 
 
+ETRANGERS = ('.ch', '.be', '.lu', '.mc')
+PARTAGE_MAX = 5  # un même numéro sur plus de 5 sites différents : standard d'une chaîne ou d'un prestataire, pas le lieu
+
+
+def numeros_fiables(cache):
+    """Numéros lus sur les sites, sans ceux qu'on ne peut pas croire :
+    - un numéro trouvé sur plus de 5 sites (agence web, standard d'une chaîne…) ;
+    - un numéro « à la française » lu sur un site suisse, belge, luxembourgeois ou monégasque (mal découpé)."""
+    numeros = {s: v['p'] for s, v in cache.items() if v.get('p')}
+    compte = {}
+    for p in numeros.values():
+        compte[p] = compte.get(p, 0) + 1
+    douteux = {p for p, n in compte.items() if n > PARTAGE_MAX}
+    bons = {}
+    for site, p in numeros.items():
+        hote = re.sub(r'^https?://', '', site.lower()).split('/')[0].split(':')[0]
+        if p in douteux or (hote.endswith(ETRANGERS) and p.startswith('0')):
+            continue
+        bons[site] = p
+    return bons, douteux
+
+
 def main():
     dossier, chemin_cache = sys.argv[1], sys.argv[2]
     cache = json.load(open(chemin_cache)) if os.path.exists(chemin_cache) else {}
-    numeros = {s: v['p'] for s, v in cache.items() if v.get('p')}
-    ajoutes = 0
+    numeros, douteux = numeros_fiables(cache)
+    lus = {s: v['p'] for s, v in cache.items() if v.get('p')}
+    ajoutes = retires = 0
     for sous in ('s', 'dt', 'r', 't'):
         chemin = os.path.join(dossier, sous)
         if not os.path.isdir(chemin):
@@ -111,13 +134,24 @@ def main():
             change = False
             for e in liste if isinstance(liste, list) else []:
                 t = e[3] if isinstance(e, list) and len(e) > 3 else e
-                if isinstance(t, dict) and not t.get('ph') and numeros.get(t.get('w')):
-                    t['ph'] = numeros[t['w']]
+                if not isinstance(t, dict):
+                    continue
+                w = t.get('w')
+                # Un numéro venu du site (marqué « pw », ou égal à celui lu sur le site) qui n'est plus jugé fiable : retiré.
+                if t.get('ph') and (t.get('pw') or (w and lus.get(w) == t['ph'])) and numeros.get(w) != t['ph']:
+                    del t['ph']
+                    t.pop('pw', None)
+                    change = True
+                    retires += 1
+                if not t.get('ph') and numeros.get(w):
+                    t['ph'] = numeros[w]
+                    t['pw'] = 1
                     change = True
                     ajoutes += 1
             if change:
                 json.dump(liste, open(fichier, 'w'), ensure_ascii=False, separators=(',', ':'))
-    print(f'{ajoutes} numéros ajoutés aux lieux ({len(numeros)} sites avec numéro dans le cache)')
+    print(f'{ajoutes} numéros ajoutés aux lieux, {retires} retirés ({len(numeros)} sites avec un numéro fiable, '
+          f'{len(douteux)} numéros partagés par trop de sites écartés)')
     croiser(dossier)
 
 

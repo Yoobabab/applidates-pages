@@ -55,9 +55,12 @@ def normaliser(brut):
     return None
 
 
-def numeros(html):
-    """Numéros clairs d'une page : les liens tel: d'abord, sinon les numéros écrits."""
+def numeros(html, etranger=False):
+    """Numéros clairs d'une page : les liens tel: d'abord, sinon les numéros écrits (français seulement :
+    sur un site suisse, belge… un numéro écrit serait mal découpé)."""
     liens = [n for n in (normaliser(urllib.parse.unquote(x)) for x in TEL_LIEN.findall(html)) if n]
+    if etranger:  # site étranger : seulement les numéros internationaux (+41…, +32…)
+        return [n for n in liens if n.startswith('+')]
     if liens:
         return liens
     texte = re.sub(r'<script.*?</script>|<style.*?</style>', ' ', html, flags=re.S | re.I)
@@ -111,7 +114,8 @@ def telephone_du_site(site):
     if not autorise(url):
         return ''
     html, finale = lire(url)
-    n = choisir(numeros(html))
+    etranger = urllib.parse.urlsplit(finale).netloc.lower().endswith(('.ch', '.be', '.lu', '.mc'))
+    n = choisir(numeros(html, etranger))
     if n:
         return n
     hote = urllib.parse.urlsplit(finale).netloc
@@ -125,7 +129,7 @@ def telephone_du_site(site):
             break
         if autorise(page):
             try:
-                n = choisir(numeros(lire(page)[0]))
+                n = choisir(numeros(lire(page)[0], etranger))
             except Exception:
                 continue
             if n:
