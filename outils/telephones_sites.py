@@ -5,7 +5,7 @@ Usage : python3 outils/telephones_sites.py <dossier lieux/v1> <cache.json> <minu
 
 - Lit les tuiles publiées (s, dt d'abord : activités ; puis r, t : restos et bars) et garde les lieux
   qui ont un site (« w ») mais pas de numéro (« ph »).
-- Ouvre la page d'accueil du site (et sa page « contact » si l'accueil n'a rien), en respectant robots.txt.
+- Ouvre la page d'accueil du site (puis jusqu’à 5 pages contact / mentions / accès…, liées ou devinées), en respectant robots.txt.
 - Garde un numéro seulement s'il est clair : un lien « tel: » ou un numéro écrit, au plus 3 numéros
   différents sur la page (au-delà, c'est un annuaire ou une chaîne : on ne devine pas).
 - Le cache (site -> numéro, date) évite de refaire les sites déjà lus ; un site sans numéro est retenté
@@ -35,8 +35,16 @@ TEL_LIEN = re.compile(r'href=["\']tel:([^"\']+)["\']', re.I)
 # Numéro français écrit : 04 90 12 34 56, 04.90.12.34.56, 0490123456, +33 4 90 12 34 56, +33 (0)4…
 TEL_TEXTE = re.compile(r'(?<![\d+])(?:\+33\s?\(?0?\)?\s?|0)([1-79](?:[\s.\-]?\d{2}){4})(?!\d)')
 # Pages où un lieu met son numéro quand l'accueil n'en a pas.
-LIEN_CONTACT = re.compile(r'href=["\']([^"\'#]*(?:contact|mentions|legal|acces|nous-trouver|infos-pratiques|reserv)[^"\'#]*)["\']', re.I)
-VERSION = 2  # version de la lecture : un site lu sans numéro par une version plus ancienne est relu
+LIEN_CONTACT = re.compile(r'href=["\']([^"\'#]*(?:contact|mentions|legal|acces|nous-trouver|infos-pratiques|reserv|coordonn|joindre|ou-nous|plan|horaires|informations|a-propos|about|qui-sommes)[^"\'#]*)["\']', re.I)
+# Données structurées (schema.org) : « "telephone": "+33 4 90…" », itemprop="telephone".
+TEL_SCHEMA = re.compile(r'"telephone"\s*:\s*"([^"]{6,30})"|itemprop=["\']telephone["\'][^>]*?(?:content=["\']([^"\']+)["\'])?[^>]*>([^<]{6,30})?', re.I)
+# Dans les scripts (sites Wix, Squarespace… qui mettent le texte en JSON) : seulement un numéro bien écrit
+# avec des séparateurs (« 04 90 12 34 56 », « 04.90… »), jamais une suite de chiffres collés.
+TEL_SCRIPT = re.compile(r'(?<![\d+])(?:\+33\s?\(?0?\)?\s?|0)([1-79](?:[ .\u00a0]\d{2}){4})(?!\d)')
+# Pages essayées même sans lien vers elles.
+PAGES_DEVINEES = ('/contact', '/contact/', '/nous-contacter', '/contact.html', '/mentions-legales')
+PAGES_MAX = 5
+VERSION = 3  # version de la lecture : un site lu sans numéro par une version plus ancienne est relu
 
 
 def normaliser(brut):
@@ -59,13 +67,23 @@ def numeros(html, etranger=False):
     """Numéros clairs d'une page : les liens tel: d'abord, sinon les numéros écrits (français seulement :
     sur un site suisse, belge… un numéro écrit serait mal découpé)."""
     liens = [n for n in (normaliser(urllib.parse.unquote(x)) for x in TEL_LIEN.findall(html)) if n]
+    for m in TEL_SCHEMA.finditer(html):
+        brut = next((g for g in m.groups() if g), '')
+        n = normaliser(brut) if brut else None
+        if n:
+            liens.append(n)
     if etranger:  # site étranger : seulement les numéros internationaux (+41…, +32…)
         return [n for n in liens if n.startswith('+')]
     if liens:
         return liens
     texte = re.sub(r'<script.*?</script>|<style.*?</style>', ' ', html, flags=re.S | re.I)
     texte = re.sub(r'<[^>]+>', ' ', texte)
-    return [n for n in (normaliser('0' + m) for m in TEL_TEXTE.findall(texte)) if n]
+    ecrits = [n for n in (normaliser('0' + m) for m in TEL_TEXTE.findall(texte)) if n]
+    if ecrits:
+        return ecrits
+    scripts = ' '.join(re.findall(r'<script.*?</script>', html, flags=re.S | re.I)).replace('\\u00a0', ' ')
+    vus = {n for n in (normaliser('0' + m) for m in TEL_SCRIPT.findall(scripts)) if n}
+    return list(vus) if len(vus) == 1 else []
 
 
 def choisir(liste):
@@ -107,25 +125,39 @@ def lire(url):
         return r.read(TAILLE_MAX).decode(r.headers.get_content_charset() or 'utf-8', 'ignore'), r.geturl()
 
 
+def ouvrir(url):
+    """Page d'accueil ; un site au certificat cassé ou sans https est relu en http (jamais sans vérifier)."""
+    try:
+        return lire(url)
+    except Exception:
+        if url.startswith('https://'):
+            return lire('http://' + url[8:])
+        raise
+
+
 def telephone_du_site(site):
     url = site if '://' in site else 'https://' + site
     if any(h in urllib.parse.urlsplit(url).netloc.lower() for h in HOTES_EXCLUS):
         return ''
     if not autorise(url):
         return ''
-    html, finale = lire(url)
+    html, finale = ouvrir(url)
     etranger = urllib.parse.urlsplit(finale).netloc.lower().endswith(('.ch', '.be', '.lu', '.mc'))
     n = choisir(numeros(html, etranger))
     if n:
         return n
     hote = urllib.parse.urlsplit(finale).netloc
+    racine = f'{urllib.parse.urlsplit(finale).scheme}://{hote}'
+    pages = [urllib.parse.urljoin(finale, m.group(1)) for m in LIEN_CONTACT.finditer(html)]
+    pages += [racine + d for d in PAGES_DEVINEES]
     essayes = set()
-    for m in LIEN_CONTACT.finditer(html):
-        page = urllib.parse.urljoin(finale, m.group(1))
-        if page in essayes or urllib.parse.urlsplit(page).netloc != hote:
+    for page in pages:
+        page = page.split('#')[0]
+        if (page in essayes or urllib.parse.urlsplit(page).netloc != hote
+                or re.search(r'\.(pdf|jpe?g|png|gif|webp|zip|docx?)$', page, re.I)):
             continue
         essayes.add(page)
-        if len(essayes) > 3:
+        if len(essayes) > PAGES_MAX:
             break
         if autorise(page):
             try:
