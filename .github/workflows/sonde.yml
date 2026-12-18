@@ -1,0 +1,35 @@
+# Sonde : lit une adresse publique depuis GitHub (l'espace de travail de Claude ne joint pas tous les sites).
+# Lancement manuel uniquement ; le résultat (court) est écrit en annotation, lisible par l'API.
+name: Sonde
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Adresse à lire (https)
+        required: true
+permissions:
+  contents: read
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Lire l'adresse
+        env:
+          URL: ${{ inputs.url }}
+        run: |
+          case "$URL" in https://*) ;; *) echo "::error::adresse refusée"; exit 1;; esac
+          code=$(curl -sS -m 30 -o page.txt -w '%{http_code}' "$URL" || echo 000)
+          echo "::notice title=HTTP::$code"
+          python3 - <<'P'
+          import json
+          t = open('page.txt', encoding='utf-8', errors='replace').read()
+          try:
+              d = json.loads(t)
+              r = (d.get('results') or [{}])[0]
+              s = {k: r.get(k) for k in ('statut_diffusion', 'nom_complet', 'nom_raison_sociale', 'etat_administratif')} if 'results' in d else d
+              t = json.dumps(s, ensure_ascii=False)
+          except Exception:
+              pass
+          print('::notice title=Contenu::' + t[:1500].replace('\n', ' '))
+          P
