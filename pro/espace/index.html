@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-izu7xUIaRLKZvqqlSmKPLxEsU6lfxaU6i0Ogbhv/c/s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vKhJ2GZaOm/EL7yJrIKw6b1g0EBNzHPXQFn2bKzoWHI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -1667,7 +1667,7 @@ function pPart() {
   const e = espace.entreprise;
   $('#p-corps').innerHTML = `<div class="carte"><h2>${ic('boutique')}Votre partenariat</h2>
     <dl class="champs"><dt>Statut</dt><dd>${{ valide: 'Validé', en_attente: 'En vérification', suspendu: 'Suspendu', refuse: 'Refusé', quitte: 'Terminé' }[e.statut]}</dd>
-    <dt>Formule</dt><dd>${e.fondateur ? 'Partenaire fondateur : 0 % jusqu’au 31 mars 2027, puis 8 % à vie' : '10 % des réservations venues de Tikette'}</dd><dt>Taux actuel</dt><dd>${Math.round(e.taux_actuel * 100)} %</dd>
+    <dt>Formule</dt><dd>${e.fondateur ? 'Partenaire fondateur : 8 % des réservations venues de Tikette, à vie' : '10 % des réservations venues de Tikette'}</dd><dt>Taux actuel</dt><dd>${Math.round(e.taux_actuel * 100)} %</dd>
     <dt>Conditions</dt><dd><a href="/pro/#conditions" target="_blank">Conditions partenaires</a></dd><dt>Aide</dt><dd><a href="mailto:contact@tikette.fr">contact@tikette.fr</a></dd></dl></div>
   ${proprio() && e.statut !== 'quitte' ? `<div class="carte" style="margin-top:16px;border-color:#EBC7C7"><h2 style="color:var(--rouge)">${ic('alerte')}Quitter Tikette</h2><p class="note" style="margin:0 0 12px">Vos activités sont retirées de Tikette et les demandes en attente refusées (les clients sont prévenus). Les réservations confirmées restent à honorer. Sans frais.</p>
     <button class="btn non" id="quitter">Mettre fin au partenariat</button></div>` : ''}`;

@@ -147,7 +147,7 @@ $('#f-insc').addEventListener('submit', async (e) => {
     const { data, error } = await sb.rpc('pro_attente_inscrire', { p: infos });
     if (error) throw error;
     $('#ok-texte').textContent = data?.fondateur
-      ? `Vous êtes n° ${data.rang} sur la liste : une place de partenaire fondateur vous est réservée (0 % jusqu’au 31 mars 2027). On vous écrit à ${infos.email} dès l’ouverture de l’espace pro.`
+      ? `Vous êtes n° ${data.rang} sur la liste : une place de partenaire fondateur vous est réservée (8 % de commission à vie au lieu de 10 %). On vous écrit à ${infos.email} dès l’ouverture de l’espace pro.`
       : `Vous êtes n° ${data?.rang ?? ''} sur la liste. On vous écrit à ${infos.email} dès l’ouverture de l’espace pro.`;
     $('#f-insc').classList.add('cache'); $('#f-ok').classList.remove('cache');
     $('#f-ok').scrollIntoView({ behavior: 'smooth', block: 'center' });
