@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-loF4v0XXz+KkUbF8smOcp7NLdxbJaGlGaQzsFRq4BiM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hc1pxC7oaWu3LxKpn68IaOPuNSymWdD9aQUtACLxrA8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -1801,12 +1801,12 @@ function mailRelance(p) {
     + `<tr><td bgcolor="#A88BE0" style="background:#A88BE0;border-radius:16px 16px 0 0;padding:22px 32px;line-height:0"><img src="https://tikette.fr/mail/titre-relance.png" width="420" height="64" alt="tikette · Petit rappel : votre place vous attend" style="display:block;width:420px;max-width:100%;height:auto;border:0"></td></tr>`
     + `<tr><td bgcolor="#FFF7FA" style="background:#FFF7FA;padding:32px 40px 12px;border:1px solid #F3DDE6;border-top:0">`
     + P('Bonjour,')
-    + P('On revient vers vous au sujet de notre message de la semaine dernière : <b>Tikette</b> sort le <b>14 décembre</b>, et on aimerait vraiment y proposer votre activité.')
+    + P('On revient vers vous au sujet de notre message de la semaine dernière : <b>Tikette</b> est sortie le <b>14 décembre</b> sur l’App Store, et on aimerait vraiment y proposer votre activité.')
     + P('La démarche prend <b>10 minutes</b> et elle est entièrement <b style="color:#E04E84">GRATUITE</b>.')
     + bouton + reponses
     + P('À très vite,', '8px 0 14px') + signatureHtml()
     + `</td></tr></table></td></tr></table>`;
-  const corps = ['Bonjour,', 'On revient vers vous au sujet de notre message de la semaine dernière : Tikette sort le 14 décembre, et on aimerait vraiment y proposer votre activité.',
+  const corps = ['Bonjour,', 'On revient vers vous au sujet de notre message de la semaine dernière : Tikette est sortie le 14 décembre sur l’App Store, et on aimerait vraiment y proposer votre activité.',
     `La démarche prend 10 minutes et elle est entièrement GRATUITE. Tout est expliqué ici : ${url}`,
     'Ça vous tente ? Répondez simplement « oui », on s’occupe du reste.\nPas intéressé ? Répondez « Non merci » et on ne vous écrira plus.',
     'À très vite,\n\n' + signatureTexte()].join('\n\n');
@@ -1819,7 +1819,7 @@ function mailProspect(p, relance) {
   const objet = relance ? 'Re : Votre activité dans Tikette (c’est gratuit)' : 'Votre activité dans Tikette (c’est gratuit)';
   const lignes = relance ? [
     'Bonjour,',
-    'On revient vers vous au sujet de notre message de la semaine dernière : <b>Tikette</b> sort le <b>14 décembre</b>, et on aimerait vraiment y proposer votre activité.',
+    'On revient vers vous au sujet de notre message de la semaine dernière : <b>Tikette</b> est sortie le <b>14 décembre</b> sur l’App Store, et on aimerait vraiment y proposer votre activité.',
     'La démarche prend <b>10 minutes</b> et elle est entièrement <b>GRATUITE</b>. Tout est expliqué ici : <a href="https://tikette.fr/pro/">https://tikette.fr/pro/</a>',
     ['Ça vous tente ? Répondez simplement « oui », on s’occupe du reste.', 'Pas intéressé ? Répondez « Non merci » et on ne vous écrira plus.'],
   ] : [
@@ -1827,7 +1827,7 @@ function mailProspect(p, relance) {
     'Nous, c’est Greg et Yvan, deux potes d’enfance.',
     'PHOTO',
     'On lance <b>Tikette</b>, un projet qui nous tient vraiment à cœur : une appli qui organise les sorties des couples et des bandes de potes. On choisit l’ambiance, l’appli compose la soirée.',
-    'L’appli sort le <b>14 décembre</b>, et on aimerait y proposer votre activité.',
+    'L’appli est sortie le <b>14 décembre</b>, et on aimerait y proposer votre activité.',
     ['C’est simple :', '→ pour vous : des clients en plus, qui arrivent par l’appli.', '→ pour nous : des sorties plus variées pour nos utilisateurs.'],
     'La démarche prend <b>10 minutes</b> et elle est entièrement <b>GRATUITE</b>. Tout est expliqué ici : <a href="https://tikette.fr/pro/">https://tikette.fr/pro/</a>',
     ['Ça vous tente ? Répondez simplement « oui », on s’occupe du reste.', 'Pas intéressé ? Répondez « Non merci » et on ne vous écrira plus.'],
@@ -2021,7 +2021,7 @@ function mailAcces(x, rang, lien) {
         + `</table>` + bouton('Ouvrir mon Espace Pro')
         + encadre('#F4F0FB', '#C9BBE8', 'Ce lien est personnel et ne marche qu’une fois (valable 30 jours) : gardez-le pour vous. Ensuite, vous vous connecterez depuis « Espace Pro » de <a href="https://tikette.fr/pro" style="color:#5B3E9E">tikette.fr/pro</a> avec votre e-mail et votre mot de passe. On ne vous demandera jamais votre mot de passe.')
       : P('<b>Pour vous connecter :</b> utilisez votre adresse de connexion et votre mot de passe (« Mot de passe oublié ? » si besoin).') + bouton('Ouvrir mon Espace Pro'))
-    + P('Tikette sort le <b>14 décembre</b> : en créant vos activités dès maintenant, vous serez prêt pour le lancement.')
+    + P('Tikette est disponible sur l’App Store depuis le <b>14 décembre</b> : dès que votre première activité est créée, elle peut apparaître dans les sorties des utilisateurs.')
     + P('Une question, un doute ? Répondez simplement à ce mail, on est là.')
     + P('À très vite,', '8px 0 14px') + signatureHtml()
     + `</td></tr></table></td></tr></table>`;
@@ -2032,7 +2032,7 @@ function mailAcces(x, rang, lien) {
     lien ? `Pour y entrer, trois petites étapes :\n1. Cliquez sur votre lien personnel : ${url}\n2. Choisissez votre adresse de connexion (${x.email} est déjà remplie, à garder ou à changer), puis créez votre mot de passe.\n3. C’est bon ! Une petite visite guidée d’une minute vous montre où tout se trouve.`
       : `Pour vous connecter : ${url} avec votre adresse de connexion et votre mot de passe.`,
     lien ? 'Ce lien est personnel et ne marche qu’une fois (valable 30 jours) : gardez-le pour vous. Ensuite, vous vous connecterez depuis « Espace Pro » de tikette.fr/pro avec votre e-mail et votre mot de passe. On ne vous demandera jamais votre mot de passe.' : '',
-    'Tikette sort le 14 décembre : en créant vos activités dès maintenant, vous serez prêt pour le lancement.',
+    'Tikette est disponible sur l’App Store depuis le 14 décembre : dès que votre première activité est créée, elle peut apparaître dans les sorties des utilisateurs.',
     'Une question, un doute ? Répondez simplement à ce mail, on est là.', 'À très vite,\n\n' + signatureTexte()].filter(Boolean).join('\n\n');
   return { a: x.email, objet, corps, html, mailto: `mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent(objet)}` };
 }
@@ -2178,14 +2178,14 @@ function mailFondateur(p, fondateur) {
     + P(fondateur ? 'Pour garder la vôtre, il suffit de remplir le formulaire de tikette.fr/pro (2 minutes : votre activité, votre adresse, votre SIRET).'
       : 'Pour rejoindre Tikette, il suffit de remplir le formulaire de tikette.fr/pro (2 minutes : votre activité, votre adresse, votre SIRET).')
     + bouton((fondateur ? 'Réserver ma place de fondateur' : 'Rejoindre Tikette') + ' &#10140;')
-    + P('Dès qu’on a validé votre inscription, vous recevez l’accès à votre <b>Espace Pro</b> pour créer vos activités avant le lancement du <b>14 décembre</b>.')
+    + P('Dès qu’on a validé votre inscription, vous recevez l’accès à votre <b>Espace Pro</b> pour créer vos activités et apparaître dans l’appli.')
     + P('Une question ? Répondez simplement à ce mail.')
     + P('À très vite,', '8px 0 14px') + signatureHtml()
     + `</td></tr></table></td></tr></table>`;
   const corps = ['Bonjour,', 'Merci pour votre retour, ça nous fait vraiment plaisir que Tikette vous plaise !',
     fondateur ? 'Il reste encore des places de partenaire fondateur : 8 % de commission à vie, au lieu de 10 %. Réservées aux 50 premiers inscrits.' : '',
     `Pour ${fondateur ? 'garder la vôtre' : 'rejoindre Tikette'}, il suffit de remplir le formulaire de tikette.fr/pro (2 minutes : votre activité, votre adresse, votre SIRET) : ${url}`,
-    'Dès qu’on a validé votre inscription, vous recevez l’accès à votre Espace Pro pour créer vos activités avant le lancement du 14 décembre.',
+    'Dès qu’on a validé votre inscription, vous recevez l’accès à votre Espace Pro pour créer vos activités et apparaître dans l’appli.',
     'Une question ? Répondez simplement à ce mail.', 'À très vite,\n\n' + signatureTexte()].filter(Boolean).join('\n\n');
   const a = adresseProspect(p);
   return { a, objet, corps, html, mailto: `mailto:${encodeURIComponent(a)}?subject=${encodeURIComponent(objet)}` };
@@ -2219,13 +2219,13 @@ function mailMerci(x, rang) {
     + `<tr><td bgcolor="#FFF7FA" style="background:#FFF7FA;padding:32px 40px 12px;border:1px solid #F3DDE6;border-top:0">`
     + P('Bonjour,') + P('Merci pour votre inscription sur <b>tikette.fr/pro</b>, ça nous fait vraiment plaisir de vous compter parmi nos partenaires !')
     + (fondateur ? encadre(`&#9733; <b>Vous êtes n° ${rang} : votre place de partenaire fondateur est réservée</b><br>8 % de commission à vie, au lieu de 10 %.`) : '')
-    + P('On vérifie vos informations et vous recevez très vite l’accès à votre <b>Espace Pro</b>, pour créer vos activités avant le lancement du <b>14 décembre</b>.')
+    + P('On vérifie vos informations et vous recevez très vite l’accès à votre <b>Espace Pro</b>, pour créer vos activités et apparaître dans l’appli.')
     + P('Une question d’ici là ? Répondez simplement à ce mail.')
     + P('À très vite,', '8px 0 14px') + signatureHtml()
     + `</td></tr></table></td></tr></table>`;
   const corps = ['Bonjour,', 'Merci pour votre inscription sur tikette.fr/pro, ça nous fait vraiment plaisir de vous compter parmi nos partenaires !',
     fondateur ? `Vous êtes n° ${rang} : votre place de partenaire fondateur est réservée (8 % de commission à vie, au lieu de 10 %).` : '',
-    'On vérifie vos informations et vous recevez très vite l’accès à votre Espace Pro, pour créer vos activités avant le lancement du 14 décembre.',
+    'On vérifie vos informations et vous recevez très vite l’accès à votre Espace Pro, pour créer vos activités et apparaître dans l’appli.',
     'Une question d’ici là ? Répondez simplement à ce mail.', 'À très vite,\n\n' + signatureTexte()].filter(Boolean).join('\n\n');
   const a = adresseProspect(x);
   return { a, objet, corps, html, mailto: `mailto:${encodeURIComponent(a)}?subject=${encodeURIComponent(objet)}` };

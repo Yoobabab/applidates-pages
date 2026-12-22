@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-16+/4XSKjixKVdLS6jNbvqPe/yGAvu6YZXJHq3I0Ya8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qi6qRYojS7jt89hQxzpW2rKX54371cpS8VRLArlcvbo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://mmoyrhyimcalnztwpydi.supabase.co wss://mmoyrhyimcalnztwpydi.supabase.co https://api.github.com https://raw.githubusercontent.com https://recherche-entreprises.api.gouv.fr https://data.geopf.fr https://photon.komoot.io; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -471,7 +471,7 @@ const visite = (() => {
     ['fiche', 'Ma fiche', 'Ce que voient les clients dans Tikette : description, photos, adresse, consignes. Soignez-la, c’est votre vitrine.'],
     ['agenda', 'Agenda et logiciels', 'Reliez votre agenda ou votre logiciel de réservation : les créneaux déjà pris ailleurs ne sont jamais proposés, donc pas de double réservation.'],
     ['parametres', 'Paramètres', 'Recevez vos paiements dans l’appli (page Stripe, environ 5 minutes), invitez votre équipe et activez la double authentification pour protéger votre compte.'],
-    [null, 'C’est parti !', 'Le plus important maintenant : créer votre première activité. On vous attend pour le lancement de Tikette le 14 décembre.'],
+    [null, 'C’est parti !', 'Le plus important maintenant : créer votre première activité. Dès qu’elle est en ligne, Tikette peut la proposer aux utilisateurs près de chez vous.'],
   ];
   let i = 0, el = null;
   const fin = (faite = true) => { el?.remove(); el = null; document.removeEventListener('keydown', touche); window.removeEventListener('resize', placer);
